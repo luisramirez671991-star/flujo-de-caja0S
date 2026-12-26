@@ -289,10 +289,12 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div class="llogo">🏪</div>
     <div class="ltitle">InventOS Pro</div>
     <div class="lsub">Inventario · Punto de Venta · Finanzas del negocio</div>
-    <input class="li" type="password" id="lpass" placeholder="Contraseña de dueño o PIN de empleado"/>
+    <input class="li" type="password" id="lpass" placeholder="Contraseña de usuario o PIN de empleado"/>
     <button class="lbtn" onclick="doLogin()">Acceder →</button>
-    <button class="lbtn" id="loginDriveBtn" type="button" style="margin-top:8px;background:rgba(56,189,248,.15);color:#38bdf8;border:1px solid rgba(56,189,248,.45)" onclick="conectarDriveDesdeAcceso()">☁️ Conectar Drive y descargar datos</button>
-    <div class="lhint" id="loginDriveHint">📱 ¿Celular nuevo o empleado? Primero conecta Drive para descargar productos, inventario y tu código; después entra con tu PIN.</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:11px">
+      <span id="loginDriveEstado" style="color:var(--soft)">⚪ Drive sin conectar</span>
+      <button id="loginDriveBtn" type="button" style="background:rgba(56,189,248,.12);color:#38bdf8;border:1px solid rgba(56,189,248,.4);border-radius:999px;padding:4px 10px;font-size:11px;cursor:pointer" onclick="conectarDriveDesdeAcceso()">☁️ Conectar</button>
+    </div>
     <div class="lerr" id="lerr">Contraseña incorrecta</div>
     <div class="lhint">Contraseña inicial: <b style="color:var(--acc)">1234</b> · Cámbiala en ⚙️ Ajustes</div>
   </div>
@@ -1150,7 +1152,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     </div>
     <div class="card" style="margin-bottom:10px">
       <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--soft);margin-bottom:12px">👤 Modo empleado</div>
-      <p style="font-size:12px;color:var(--soft);margin-bottom:10px;line-height:1.6">Tu contraseña de dueño abre toda la aplicación. El PIN del empleado es su contraseña aparte: entra directo al punto de venta, puede vender, cancelar, generar ticket y factura, y ver el inventario sin modificarlo; no ve Inicio, Finanzas ni Ajustes; en Drive conecta la cuenta del negocio para descargar productos, inventario y su código en su celular, y sus ventas se respaldan solas; no puede restaurar ni desconectar. Puede salir y volver a entrar con su PIN sin problema.</p>
+      <p style="font-size:12px;color:var(--soft);margin-bottom:10px;line-height:1.6">Tu contraseña de usuario abre toda la aplicación. El PIN del empleado es su contraseña aparte: entra directo al punto de venta, puede vender, cancelar, generar ticket y factura, y ver el inventario sin modificarlo; no ve Inicio, Finanzas ni Ajustes; en Drive conecta la cuenta del negocio para descargar productos, inventario y su código en su celular, y sus ventas se respaldan solas; no puede restaurar ni desconectar. Puede salir y volver a entrar con su PIN sin problema.</p>
       <div class="fg"><label class="fl">PIN del empleado (4 a 8 dígitos)</label><input class="fi" id="empPinInp" type="password" inputmode="numeric" placeholder="Ej. 2468"/></div>
       <button class="btn bp bfu" onclick="guardarEmpPin()">💾 Guardar PIN de empleado</button>
       <div style="margin-top:14px;border-top:1px solid var(--b);padding-top:10px">
@@ -1489,7 +1491,7 @@ async function guardarEmpPin(){
   if(_modoEmpleado){toast('👤 Esa función es solo del dueño','#f97316');return;}
   var v=(getV('empPinInp')||'').trim();
   if(!/^\d{4,8}$/.test(v)){toast('El PIN debe ser de 4 a 8 dígitos','#f97316');return;}
-  if(await passOk(v)){toast('⚠️ Ese PIN es igual a tu contraseña de dueño: elige otro','#f43f5e');return;}
+  if(await passOk(v)){toast('⚠️ Ese PIN es igual a tu contraseña de usuario: elige otro','#f43f5e');return;}
   S.empPin=v;persist();setV('empPinInp','');toast('✅ PIN de empleado actualizado: el anterior ya no sirve','#06d6a0');
 }
 function toggleEmpleado(){
@@ -4057,7 +4059,7 @@ function renderAprende(){
     '$24,000 de capital en 12 meses. Por eso la proyección sirve: ver la pérdida completa hoy te deja corregir con un ajuste chico este mes.');
   h+=leccion('8','📘 Guía de operación: empleados, SAT, banco y carpetas',
     '<b>👤 Tu empleado:</b> lo creas en Ajustes → Empleados por local con su código personal; solo un encargado autorizado por local. Mete su código al abrir la app y entra solo a su local: abre las ventas, vende, cancela, da ticket y factura, ve su inventario sin modificarlo y hace su corte. No ve finanzas, ajustes, costos ni otros locales; al abrir el enlace en su celular primero conecta Drive para descargar productos, inventario y su código, después entra con su PIN, y cada venta queda firmada con su nombre. Si deja de trabajar, lo desactivas y su código deja de entrar.<br>'
-    +'<b>📱 Compartir la app:</b> cada local abre el mismo enlace de la app y lo guarda en su pantalla de inicio. Tú conectas Drive una sola vez en cada dispositivo con tu cuenta; si la sesión caduca, tu encargado puede reconectar el respaldo desde su sesión tocando ☁️ Drive, sin tu contraseña. A tu encargado solo le das su código, nunca tu contraseña de dueño ni la de Google. Todo fluye a tu mismo respaldo y tú ves todos tus locales.<br>'
+    +'<b>📱 Compartir la app:</b> cada local abre el mismo enlace de la app y lo guarda en su pantalla de inicio. Tú conectas Drive una sola vez en cada dispositivo con tu cuenta; si la sesión caduca, tu encargado puede reconectar el respaldo desde su sesión tocando ☁️ Drive, sin tu contraseña. A tu encargado solo le das su código, nunca tu contraseña de usuario ni la de Google. Todo fluye a tu mismo respaldo y tú ves todos tus locales.<br>'
     +'<b>📥 Archivo madre:</b> el Excel de la app trae cada venta con ID único, folio, fecha, hora, sucursal, productos con tipo, IVA, costo, ganancia, pago, factura y fiado, más compras, movimientos, historial firmado e inventario. Guarda 5 años: Excel de cierre de cada mes, archivo madre, XML y PDF de facturas, comprobantes de pago y estados de cuenta, organizado por año y mes en Drive.<br>'
     +'<b>🏛️ SAT con varios locales:</b> eres una sola persona en RESICO con un solo RFC: declaras sumando lo cobrado en todos los locales y el límite de $3,500,000 también es sumando todos. Al abrir un local avisa al SAT registrando la sucursal con su domicilio; la factura global se emite por sucursal con su código postal. Cada mes: descarga tu Excel, pégalo en el madre sin duplicar, declara en el portal, paga desde la cuenta del negocio y verifica aquí hasta ver «✅ Todo cuadra».<br>'
     +'<b>🏦 Tus cuentas:</b> nunca mezcles negocio y personal. Cuenta del negocio para todo Ramirez - Selecto (terminales de cada local y depósitos de efectivo entran ahí; proveedores, renta, sueldos e impuestos salen de ahí), cuenta personal separada para tus gastos personales, y cuenta de ahorro aparte donde mueves una cantidad fija cada semana. Asígnate un sueldo fijo de dueño del negocio a tu cuenta personal.<br>'
@@ -4807,9 +4809,8 @@ function renderPosSuc(){
   var n=ge('posSucNote');if(n)n.textContent=(_modoEmpleado&&_empActual)?('Tu local asignado: '+sucNombre(_empActual.sucId)+'. Eres el encargado responsable de este local.'):(cur===sucPrincipal().id?'Por defecto: tu sucursal principal.':'⚠️ Esta venta se guardará en otra sucursal. Al terminarla, vuelve a la principal.');
   var _sx=sucById(cur),_est=ge('posSucEstado');
   if(_est)_est.innerHTML=_sx.abierto===false
-    ?'<div class="al alw" style="font-size:12px">🔒 Ventas cerradas en <b>'+escHtml(_sx.nombre)+'</b>. <button class="btn bp bsm" type="button" onclick="abrirVentasLocal(\''+_sx.id+'\')">🔓 Abrir ventas de mi local</button></div>'
+    ?'<div class="al alw" style="font-size:12px">🔒 Ventas cerradas en <b>'+escHtml(_sx.nombre)+'</b>. Si se vende algo más, reábrelo; si no, se queda cerrado. <button class="btn bp bsm" type="button" onclick="abrirVentasLocal(\''+_sx.id+'\')">🔓 Reabrir ventas</button></div>'
     :'<div style="font-size:11px;color:#06d6a0">🟢 Ventas abiertas en '+escHtml(_sx.nombre)+(_sx.abiertoPor?' · abrió '+escHtml(_sx.abiertoPor)+' '+escHtml(_sx.abiertoHora||''):'')+'</div>';
-  if(_est)_est.innerHTML+=verificacionLocalHtml();
   if(_est)_est.innerHTML+=fiadosLocalHtml();
   if(_est)_est.innerHTML+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn bs bsm" type="button" onclick="corteLocalHoy()">🧾 Corte de hoy</button>'+(_sx.abierto!==false?'<button class="btn bw bsm" type="button" onclick="cerrarMiLocal()">🌙 Cerrar ventas con conteo</button>':'')+'</div><div id="cierreMiLocalBox"></div>';
 }
@@ -4909,7 +4910,7 @@ async function crearEmpleado(){
   var nombre=(getV('empNombre')||'').trim(),pin=(getV('empCodigo')||'').trim(),sucId=ge('empSuc').value;
   if(!nombre){toast('Escribe el nombre del empleado','#f97316');return;}
   if(!/^\d{4,8}$/.test(pin)){toast('El código debe ser de 4 a 8 dígitos','#f97316');return;}
-  if(await passOk(pin)){toast('⚠️ Ese código es igual a tu contraseña de dueño: elige otro','#f43f5e');return;}
+  if(await passOk(pin)){toast('⚠️ Ese código es igual a tu contraseña de usuario: elige otro','#f43f5e');return;}
   if(pin===S.empPin||(S.empleados||[]).some(function(e){return e.pin===pin;})){toast('⚠️ Ese código ya lo usa otro empleado: cada quien el suyo','#f43f5e');return;}
   var _ya=(S.empleados||[]).find(function(e){return e.activo!==false&&e.sucId===sucId;});
   if(_ya){toast('⚠️ '+sucNombre(sucId)+' ya tiene encargado autorizado: '+_ya.nombre+'. Solo un empleado por local; desactívalo primero si vas a cambiarlo','#f43f5e');return;}
@@ -4966,33 +4967,6 @@ function cobrarFiadoLocal(id){
   persist();renderPOS();renderDash();
   toast('💵 Abono registrado: '+fmt(monto)+' · saldo '+fmt(fiadoSaldo(v)),'#06d6a0');
 }
-function ultimaVerificacion(sucId){
-  var l=(S.verificaciones||[]).filter(function(v){return v.sucId===sucId&&v.fecha===today();});
-  return l.length?l[l.length-1]:null;
-}
-function verificarInventarioLocal(){
-  var suc=sucVentaActual(),sid=suc.id;
-  var lista=S.products.filter(function(p){return stockEn(p,sid)>0;});
-  if(!lista.length){toast('📦 Aún no hay inventario ingresado en '+suc.nombre,'#f97316');return;}
-  var detalle=lista.map(function(p){return '• '+nombreProd(p)+': '+fmtN(stockEn(p,sid))+' '+(tipoDe(p)==='granel'?'litros':'piezas');}).join('\n');
-  var ok=confirm('📦 CORROBORA TU INVENTARIO\n'+suc.nombre+' · '+today()+'\n\nEsto es lo que el patrón te ingresó en el sistema. Cuenta lo físico que te llevas:\n\n'+detalle+'\n\nAceptar = TODO COINCIDE, me lo llevo así.\nCancelar = hay una diferencia, la reporto.');
-  var nota='';
-  if(!ok){
-    nota=prompt('⚠️ Escribe qué no coincide (producto y cuánto hay en físico):','');
-    if(nota==null)return;
-    nota=String(nota).trim();if(!nota){toast('Escribe la diferencia para reportarla','#f43f5e');return;}
-  }
-  S.verificaciones=S.verificaciones||[];
-  S.verificaciones.push({id:uid(),fecha:today(),hora:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),sucId:sid,quien:quienSoy(),coincide:ok,nota:nota,productos:lista.map(function(p){return {pid:p.id,nombre:nombreProd(p),qty:stockEn(p,sid)};})});
-  auditLog(ok?'Inventario corroborado':'Diferencia en entrega de inventario',suc.nombre+(nota?' · '+nota:''),0);
-  persist();renderPosSuc();
-  toast(ok?'✅ Inventario corroborado: a vender':'⚠️ Diferencia reportada al patrón',ok?'#06d6a0':'#f97316');
-}
-function verificacionLocalHtml(){
-  var sid=sucVentaActual().id,v=ultimaVerificacion(sid);
-  if(v)return '<div style="margin-top:8px;font-size:12px;color:'+(v.coincide?'#34d399':'#fbbf24')+'">'+(v.coincide?'✅':'⚠️')+' Inventario '+(v.coincide?'corroborado':'con diferencia reportada')+' hoy '+escHtml(v.hora)+' por '+escHtml(v.quien)+(v.nota?' · '+escHtml(v.nota):'')+'</div>';
-  return '<div style="margin-top:8px"><button class="btn bp bsm" type="button" onclick="verificarInventarioLocal()">📦 Corroborar mi inventario</button><div style="font-size:11px;color:var(--soft);margin-top:4px">Antes de vender: cuenta lo físico que te llevas y compáralo con lo que el patrón te ingresó en el sistema.</div></div>';
-}
 function fiadosLocalHtml(){
   var sid=sucVentaActual().id;
   var l=S.sales.filter(function(v){return v.pm==='fiado'&&sucDe(v)===sid&&fiadoSaldo(v)>0;});
@@ -5037,10 +5011,9 @@ function panelLocalHtml(x){
   h+='<div style="font-size:12px;line-height:1.7">'+(x.abierto===false?'🔒 <b>Ventas cerradas</b>':'🟢 <b>Ventas abiertas</b>'+(x.abiertoPor?' · abrió '+escHtml(x.abiertoPor)+' '+escHtml(x.abiertoHora||''):''))
     +'<br>👤 Encargado autorizado: '+(enc?('<b>'+escHtml(enc.nombre)+'</b> (solo él entra con su código a este local)'):'<b>sin encargado todavía</b> — créalo abajo en Empleados por local')
     +'<br>🧾 Vendido hoy: <b>'+fmt(v.tot)+'</b> en '+v.n+' venta(s) · efectivo '+fmt(v.ef)+' · tarjeta/transferencia '+fmt(v.tj)+' · fiado '+fmt(v.fi)
-    +'<br>'+(ultimaVerificacion(x.id)?((ultimaVerificacion(x.id).coincide?'✅ <b>Inventario corroborado hoy</b> ':'⚠️ <b>Diferencia reportada hoy</b> ')+escHtml(ultimaVerificacion(x.id).hora)+' por '+escHtml(ultimaVerificacion(x.id).quien)+(ultimaVerificacion(x.id).nota?' · '+escHtml(ultimaVerificacion(x.id).nota):'')):'📦 <b>Inventario aún sin corroborar hoy</b> por el encargado')
     +'<br><span style="color:var(--soft)">Su historial es aparte; sus números se suman solos a la información financiera general de tu negocio.</span></div>';
   h+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">'
-    +(x.abierto===false?'<button class="btn bp bsm" onclick="abrirVentasLocal(\''+x.id+'\')">🔓 Abrir ventas</button>':'')
+    +(x.abierto===false?'<button class="btn bp bsm" onclick="abrirVentasLocal(\''+x.id+'\')">🔓 Reabrir ventas</button>':'')
     +'</div>';
   h+='<div style="font-size:12px;font-weight:700;margin:6px 0">📦 Inventario de '+escHtml(x.nombre)+'</div>';
   h+=S.products.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'');}).map(function(p){
@@ -5051,14 +5024,13 @@ function panelLocalHtml(x){
       +'<button class="btn bd bxs" title="Quitar inventario" onclick="ajustarInventarioLocal(\''+x.id+'\',\''+p.id+'\',-1)">− Quitar</button></div>';
   }).join('')||'<div style="font-size:12px;color:var(--soft)">Sin productos todavía.</div>';
   h+='<div style="font-size:12px;font-weight:700;margin:12px 0 6px">🌙 Cerrar ventas del día</div>'
-    +'<p style="font-size:11px;color:var(--soft);line-height:1.6;margin-bottom:6px">Ingresa con cuánto producto cierra este local y guarda: la sección se cierra, el resumen queda en el historial de este local y las ventas quedan cerradas hasta que se abran de nuevo.</p>';
+    +'<p style="font-size:11px;color:var(--soft);line-height:1.6;margin-bottom:6px">Ingresa con cuánto producto cierra este local y guarda: la sección se cierra, el resumen queda en el historial de este local y las ventas quedan cerradas; si se vende algo más se pueden reabrir con el botón «Reabrir ventas», y si no se reabren se quedan cerradas.</p>';
   h+=S.products.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'');}).map(function(p){
     return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">'+escHtml(nombreProd(p))+'</div>'
       +'<div class="lrsub">Debería cerrar con '+fmtN(stockEn(p,x.id))+' '+escHtml(p.unit)+'</div></div>'
       +'<input class="fi cierre-inp-'+x.id+'" data-pid="'+p.id+'" type="number" min="0" step="any" inputmode="decimal" placeholder="Cierra con" style="width:96px;padding:8px;text-align:center"/></div>';
   }).join('');
   h+='<button class="btn bp bfu" style="margin-top:8px" onclick="cerrarVentasLocal(\''+x.id+'\')">🌙 Guardar cierre y cerrar ventas</button>';
-  var _ver=ultimaVerificacion(x.id);
   var hist=(S.cierresLocal||[]).filter(function(c){return c.sucId===x.id;}).slice(-5).reverse();
   var ultVentas=S.sales.filter(function(s2){return sucDe(s2)===x.id;}).slice(-5).reverse();
   h+='<div style="font-size:12px;font-weight:700;margin:12px 0 6px">🗂️ Historial de '+escHtml(x.nombre)+' (aparte del principal)</div>';
@@ -5855,13 +5827,13 @@ function drvInit(){
         var wasRefresh=GD.refreshing;GD.refreshing=false;GD.reqPending=false;
         if(r.error){
           if(wasRefresh){drvSt('⚠️ Drive pronto se desconectará: toca "Conectar Google Drive" para renovar','#f97316');}
-          else drvSt('❌ Error: '+r.error,'#f43f5e');
+          else{drvSt('❌ Error: '+r.error,'#f43f5e');pintarLoginDrive('🔴 No se pudo conectar a Drive','#fb7185');}
           return;
         }
         GD.tok=r.access_token;GD.exp=Date.now()+((r.expires_in||3600)*1000);GD.wasConn=true;
         try{sessionStorage.setItem('gd_ios1',r.access_token);sessionStorage.setItem('gd_ios1_exp',String(GD.exp));}catch(e){}
         gapi.client.setToken({access_token:r.access_token});
-        drvUI(true);
+        drvUI(true);pintarLoginDrive('🟢 Drive conectado con éxito','#34d399');
         if(wasRefresh){drvSt('☁️ Sesión de Drive renovada','#34d399');if(isDirty())drvSave();}
         else{drvSt('✅ Conectado a Google Drive','#34d399');drvLoad();}
       }
@@ -5871,10 +5843,16 @@ function drvInit(){
   }catch(e){}
   setInterval(drvTick,20000);
 }
+function pintarLoginDrive(txt,col){
+  var e=ge('loginDriveEstado'),b=ge('loginDriveBtn');if(!e)return;
+  if(txt){e.textContent=txt;e.style.color=col||'var(--soft)';return;}
+  if(GD.tok){e.textContent='🟢 Drive conectado';e.style.color='#34d399';if(b)b.textContent='☁️ Descargar datos';}
+  else{e.textContent='⚪ Drive sin conectar';e.style.color='var(--soft)';if(b)b.textContent='☁️ Conectar';}
+}
 function conectarDriveDesdeAcceso(){
-  var h=ge('loginDriveHint');
-  if(h)h.textContent='☁️ Conectando con Google Drive... elige la cuenta del negocio y acepta el permiso.';
-  drvInit();drvConectar();
+  pintarLoginDrive('🟡 Conectando con Drive...','#fbbf24');
+  drvInit();
+  if(GD.tok){drvLoad();}else drvConectar();
 }
 function drvConectar(){
   if(!GD.ready){toast('Cargando Google API...','#f97316');setTimeout(drvConectar,1200);return;}
@@ -5924,7 +5902,7 @@ function drvUI(conn){
     cb.textContent='🔌 Desconectar Drive';cb.className='btn bd bfu';
     cb.onclick=function(){
       try{if(GD.tok)google.accounts.oauth2.revoke(GD.tok);}catch(e){}
-      GD.tok=null;GD.fId=null;GD.folderId=null;GD.wasConn=false;try{sessionStorage.removeItem('gd_ios1');sessionStorage.removeItem('gd_ios1_exp');}catch(e){}drvUI(false);drvSt('Desconectado','');
+      GD.tok=null;GD.fId=null;GD.folderId=null;GD.wasConn=false;pintarLoginDrive();try{sessionStorage.removeItem('gd_ios1');sessionStorage.removeItem('gd_ios1_exp');}catch(e){}drvUI(false);drvSt('Desconectado','');
     };
     if(sb)sb.style.display='block';if(lb)lb.style.display='block';
     var db=ge('drvbar');if(db){db.style.display='block';db.onclick=null;db.style.color='';}
@@ -5980,7 +5958,7 @@ function drvMoverACarpeta(file,folderId){
     .then(function(r){if(r.ok)drvSt('📁 Tu respaldo quedó dentro de la carpeta «'+GD.FOLDER+'» en Drive','#34d399');return r.ok;})
     .catch(function(){return false;});
 }
-function drvExpired(){
+function drvExpired(){pintarLoginDrive('🟡 Drive se desconectó: vuelve a conectar','#fbbf24');
   GD.tok=null;GD.fId=null;GD.folderId=null;GD.exp=0;GD.saving=false;try{sessionStorage.removeItem('gd_ios1');sessionStorage.removeItem('gd_ios1_exp');}catch(e){}
   drvUI(false);
   drvSt('⚠️ La sesión de Drive caducó: tus cambios se guardan en este dispositivo y subirán al reconectar. Toca "Conectar Google Drive"','#f97316');
@@ -6069,7 +6047,7 @@ function aplicarDrive(d){
   drvSt('☁️ Sincronizado · '+sat,'#34d399');
   try{actualizarRespaldoVentas();}catch(e){}
   toast('✅ Datos cargados desde Drive ☁️');
-  var _lh=ge('loginDriveHint');if(_lh&&ge('lw')&&ge('lw').style.display!=='none')_lh.textContent='✅ Datos descargados: productos, inventario y códigos listos. Ahora entra con tu PIN de empleado.';
+  pintarLoginDrive('🟢 Drive conectado · datos descargados','#34d399');
 }
 function mezclarConDrive(d,base){
   respaldoLocal();idbPutKey('preMergeDrive',Object.assign({},d,{backupAt:new Date().toISOString()}));
@@ -6150,6 +6128,7 @@ document.addEventListener('visibilitychange',function(){if(document.visibilitySt
 idbOpen(function(){idbRestore();});
 
 // ─── STARTUP ───────────────────────────────────────────────────
+try{pintarLoginDrive();}catch(e){}
 document.getElementById('lpass').addEventListener('keypress',function(e){if(e.key==='Enter')doLogin();});
 window.addEventListener('load',function(){pintarNet();setInterval(pintarNet,5000);setTimeout(drvInit,2500);});
 </script>
