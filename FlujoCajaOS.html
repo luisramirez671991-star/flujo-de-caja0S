@@ -2019,8 +2019,25 @@ function renderBodega(){
       +'<div class="card" style="margin-top:10px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">🏷️ Lotes y caducidades</div>'+(lotes||'<div style="font-size:12px;color:var(--soft)">Sin lotes todavía: al ingresar mercancía se crea su lote.</div>')+'</div>';
   }
   el.innerHTML=alertaCostosHtml()+ (S.products.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'');}).map(function(p){
-    return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">'+escHtml(nombreProd(p))+'</div><div class="lrsub">En bodega: <b>'+fmtN(stockEn(p,sucBodega().id))+'</b> '+escHtml(p.unit)+' · costo '+fmt(p.buyPrice||0)+' · precio '+fmt(p.sellPrice||0)+'</div></div></div>';
+    return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">'+escHtml(nombreProd(p))+'</div><div class="lrsub">En bodega: <b>'+fmtN(stockEn(p,sucBodega().id))+'</b> '+escHtml(p.unit)+' · costo '+fmt(p.buyPrice||0)+' · precio '+fmt(p.sellPrice||0)+'</div></div>'
+      +'<div style="display:flex;gap:4px"><button class="btn bi bxs" title="Editar producto" onclick="openProd(\''+p.id+'\')">✏️</button>'
+      +'<button class="btn bp bxs" title="Enviar a inventario" onclick="showPg(\'pg-i\');S.invBodegaQ=\''+escHtml(p.name)+'\';renderInvSelector()">📦 Enviar</button>'
+      +'<button class="btn bw bxs" title="Mandar a merma" onclick="mermaDesdeBodega(\''+p.id+'\')">🗑️ Merma</button></div></div>';
   }).join('')||'<div class="empty"><div class="ei">🏭</div><div class="et">Bodega vacía: registra tu primer producto</div></div>');
+}
+function mermaDesdeBodega(pid){
+  if(_modoEmpleado){toast('👤 Esa función es solo del usuario','#f97316');return;}
+  var p=S.products.find(function(x){return x.id===pid;});if(!p)return;
+  var cant=parseFloat(prompt('¿Cuánto de '+nombreProd(p)+' va a merma desde bodega? (hay '+fmtN(stockEn(p,sucBodega().id))+' '+p.unit+')')||'');
+  if(!cant||cant<=0)return;
+  if(p.tipo!=='granel')cant=Math.floor(cant);
+  if(cant>stockEn(p,sucBodega().id)){toast('⚠️ Solo hay '+fmtN(stockEn(p,sucBodega().id))+' en bodega','#f97316');return;}
+  var motivo=prompt('Motivo de la merma (se rompió, se tiró, caducó…)')||'Sin motivo';
+  p.stockSuc[sucBodega().id]=rq(stockEn(p,sucBodega().id)-cant);p.stock=rq((p.stock||0)-cant);
+  S.mermas=S.mermas||[];S.mermas.push({id:uid(),fecha:today(),hora:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit',second:'2-digit'}),pid:p.id,nombre:nombreProd(p),qty:cant,unidad:p.unit,motivo:motivo,sucId:'bodega',quien:quienSoy(),costo:r2(cant*(p.buyPrice||0))});
+  auditLog('Merma bodega: '+nombreProd(p),fmtN(cant)+' '+p.unit+' · '+motivo,r2(cant*(p.buyPrice||0)));
+  persist();renderBodega();renderInv();
+  toast('🗑️ Merma registrada desde bodega ✓','#06d6a0');
 }
 function renderInvSelector(){
   var sel=ge('invSucSel');if(!sel)return;
@@ -2032,17 +2049,16 @@ function renderInvSelector(){
   var box=ge('invEnviarBox');if(!box)return;
   if(_modoEmpleado){box.innerHTML='';return;}
   var _q=(S.invBodegaQ||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-  var _prods=S.products.filter(function(p){if(!_q)return true;var t=(p.name+' '+(p.code||'')+' '+(p.cat||'')+' '+(p.presentacion||'')+' '+(p.tipo||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return _q.split(/\s+/).every(function(w){return t.indexOf(w)>=0;});});
+  var _prods=!_q?[]:S.products.filter(function(p){var t=(p.name+' '+(p.code||'')+' '+(p.cat||'')+' '+(p.presentacion||'')+' '+(p.tipo||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return _q.split(/\s+/).every(function(w){return t.indexOf(w)>=0;});});
   box.innerHTML='<div class="card" style="margin-bottom:9px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">🏭 Incluir desde bodega a '+escHtml(sucNombre(cur))+'</div>'
     +'<input class="fi" id="invBodegaQ" placeholder="🔍 Buscar en bodega: nombre, código, aromatizante…" value="'+escHtml(S.invBodegaQ||'')+'" oninput="S.invBodegaQ=this.value;renderInvSelector();var i=ge(\'invBodegaQ\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}" style="margin-bottom:8px"/>'
-    +(_prods.length?'':'<div style="font-size:12px;color:var(--soft)">Ningún producto de bodega coincide con tu búsqueda.</div>')
+    +(!_q?'<div style="font-size:12px;color:var(--soft)">Busca un producto de bodega para incluirlo o regresarlo. Tu inventario de este local está abajo.</div>':(_prods.length?'':'<div style="font-size:12px;color:var(--soft)">Ningún producto de bodega coincide con tu búsqueda.</div>'))
     +_prods.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'');}).map(function(p){
-      return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">'+escHtml(nombreProd(p))+'</div><div class="lrsub">Bodega: <b>'+fmtN(stockEn(p,sucBodega().id))+'</b> · aquí: <b>'+fmtN(stockEn(p,cur))+'</b> '+escHtml(p.unit)+'</div></div>'
+      return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">'+escHtml(nombreProd(p))+'</div><div class="lrsub">Bodega: <b>'+(stockEn(p,sucBodega().id)>0?fmtN(stockEn(p,sucBodega().id)):'🔴 Agotado en bodega')+'</b> · aquí: <b>'+fmtN(stockEn(p,cur))+'</b> '+escHtml(p.unit)+'</div></div>'
       +'<input class="fi inv-enviar" data-pid="'+p.id+'" type="number" min="0" step="any" inputmode="decimal" placeholder="Incluir" style="width:76px;padding:8px;text-align:center"/>'
       +'<input class="fi inv-regresar" data-pid="'+p.id+'" type="number" min="0" step="any" inputmode="decimal" placeholder="Regresar" style="width:76px;padding:8px;text-align:center"/></div>';
     }).join('')
-    +'<button class="btn bp bfu" style="margin-top:8px" onclick="incluirDesdeBodega()">📦 Incluir en este inventario</button>'
-    +'<button class="btn bw bfu" style="margin-top:6px" onclick="regresarDesdeInventario()">↩️ Regresar a bodega</button></div>';
+    +(_prods.length?'<button class="btn bp bfu" style="margin-top:8px" onclick="incluirDesdeBodega()">📦 Incluir en este inventario</button><button class="btn bw bfu" style="margin-top:6px" onclick="regresarDesdeInventario()">↩️ Regresar a bodega</button>':'')+'</div>';
 }
 function incluirDesdeBodega(){
   if(_modoEmpleado){toast('👤 Esa función es solo del usuario','#f97316');return;}
