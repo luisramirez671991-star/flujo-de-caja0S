@@ -292,7 +292,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media(max-width:640px){body{font-size:15px}.btn{min-height:44px}}
 .ct{letter-spacing:.3px}
 </style>
-<style>#toast{font-size:12px!important;padding:8px 14px!important;border-radius:20px!important;max-width:86vw!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}</style></head>
+<style>#toast{font-size:12px!important;padding:8px 14px!important;border-radius:20px!important;max-width:86vw!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}</style><style>.pgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:7px!important}.pgi{padding:9px!important;border-radius:13px!important}.pgi .pn{font-size:12px!important}.pgi .pp{font-size:13px!important}@media(min-width:900px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important}}</style><style>#posSucBox{padding:6px!important;font-size:11px!important}.pgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:6px!important}.pgi{padding:7px!important}.pgi .pn{font-size:11px!important;line-height:1.15!important}.pgi .pp{font-size:12px!important}</style><style>#posSucBox{opacity:.75}#posSucBox .btn{padding:5px 9px!important;font-size:11px!important;min-height:32px!important}#posSucBox select{padding:7px!important;font-size:13px!important}</style></head>
 <body>
 <div id="toast"></div>
 
@@ -812,7 +812,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <!-- POS -->
   <div class="pg" id="pg-pos">
     <div class="sh"><div class="st">🛒 Punto de Venta</div><button class="btn bs bsm" id="undoSaleBtn" style="display:none" onclick="undoLastSale()">↩ Deshacer última venta</button></div>
-    <div class="fg" id="posSucBox" style="display:none"><label class="fl">📍 Registrar esta venta en</label><select class="fs" id="posSuc" onchange="S.posSuc=this.value;renderPosSuc()"></select><div id="posSucNote" style="font-size:10px;color:var(--soft);margin-top:4px"></div><div id="posSucEstado" style="margin-top:6px"></div><button class="btn bs bsm" type="button" style="margin-top:6px" onclick="corteLocalHoy()">🧾 Corte de este local hoy</button><div id="corteLocalBox" style="font-size:12px;margin-top:6px"></div></div>
+    <button class="btn bs bsm" type="button" style="opacity:.65;font-size:11px;padding:4px 10px;min-height:30px" onclick="var b=ge('posSucBox');b.style.display=b.style.display==='none'?'block':'none'">⚙️ Local · corte · cierre</button><div class="fg" id="posSucBox" style="display:none"><label class="fl">📍 Registrar esta venta en</label><select class="fs" id="posSuc" onchange="S.posSuc=this.value;renderPosSuc()"></select><div id="posSucNote" style="font-size:10px;color:var(--soft);margin-top:4px"></div><div id="posSucEstado" style="margin-top:6px"></div><div id="corteLocalBox" style="font-size:12px;margin-top:6px"></div></div>
     <div class="pos-searchbar" id="posSearchBar"><div style="display:flex;gap:6px"><input class="fi" id="posQ" style="flex:1" autocomplete="off" placeholder="🔍 Nombre, presentación, código, granel o línea…" oninput="renderPOS()" onkeydown="if(event.key==='Enter'){event.preventDefault();posEnter();}"/><button class="btn bs" id="posQClear" type="button" style="display:none" onclick="limpiarBusquedaPOS()" title="Limpiar búsqueda">✕</button><button class="btn bs" type="button" onclick="escanearCodigo()" title="Escanear código de barras con la cámara">📷</button></div><div class="pos-qinfo" id="posQInfo"></div><div id="posRespaldoInfo" onclick="verPendientesDrive()" title="Toca para ver qué ventas están en Drive y cuáles siguen en este dispositivo" style="cursor:pointer;font-size:12px;font-weight:700;margin-top:6px;padding:8px 10px;border-radius:9px;background:var(--c2);border:1px solid var(--b)"></div><div id="posEspacioInfo" style="margin-top:6px"></div></div>
     <div id="posGrid"></div>
     <div id="posSheetBack" onclick="cerrarCobroPOS()"></div>
@@ -2414,26 +2414,6 @@ function nombreConTipo(nombre,t){var e=t==='granel'?' (granel)':t==='linea'?' (l
 function nombreProd(p){var n=String((p&&p.name)||'');if(p&&p.presentacion)n+=' · '+p.presentacion;return nombreConTipo(n,tipoDe(p));}
 function normNombre(n){return String(n||'').trim().toLowerCase().replace(/\s+/g,' ').normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function addToCart(pid){
-  var _p0=S.products.find(function(x){return x.id===pid;});
-  if(_p0&&esGranel(_p0)&&!window.__granelOk){
-    var pr=S.posST==='mayoreo'?(_p0.sellPriceW||_p0.sellPrice):_p0.sellPrice;
-    var r=prompt('🧴 '+_p0.name+' a granel — '+fmt(pr)+' por '+_p0.unit+'\nEscribe la cantidad en '+_p0.unit+' (ej. 0.5, 1, 2) o el monto con $ (ej. $30):','1');
-    if(r==null)return;
-    r=String(r).trim();var qty;
-    if(r.charAt(0)==='$'){var monto=parseFloat(r.slice(1))||0;if(!(monto>0)||!(pr>0)){toast('Monto no válido','#f43f5e');return;}qty=rq(monto/pr);}
-    else{qty=rq(parseFloat(r)||0);if(!(qty>0)){toast('Cantidad no válida','#f43f5e');return;}}
-    var _enCarro=S.posCart.find(function(x){return x.pid===pid;});
-    var _ya=_enCarro?_enCarro.qty:0;
-    if(_ya+qty>stockVenta(_p0)+0.0001){toast('Solo tienes '+fmtN(Math.max(0,rq(stockVenta(_p0)-_ya)))+' '+_p0.unit+' en '+sucVentaActual().nombre+' de '+_p0.name,'#f43f5e');return;}
-    window.__granelOk=true;
-    for(var i=0;i<Math.floor(qty);i++)addToCart(pid);
-    var frac=rq(qty-Math.floor(qty));
-    if(frac>0){addToCart(pid);var c=S.posCart.find(function(x){return x.pid===pid;});if(c)c.qty=rq(c.qty-1+frac);renderCart();renderPOS();}
-    window.__granelOk=false;
-    renderCart();renderPOS();
-    toast('🧴 '+fmtN(qty)+' '+_p0.unit+' de '+_p0.name+' = '+fmt(r2(qty*pr)),'#06d6a0');
-    return;
-  }
   var p=S.products.find(function(x){return x.id===pid;});if(!p)return;
   if(stockVenta(p)<=0){toast('Sin stock en '+sucVentaActual().nombre+' de '+p.name,'#f43f5e');return;}
   var ci=S.posCart.findIndex(function(c){return c.pid===pid;});
@@ -5168,7 +5148,6 @@ function renderPosSuc(){
   guardarConteoAbierto();
   var box=ge('posSucBox');if(!box)return;
   var act=S.sucursales.filter(function(x){return x.activa!==false&&!x.bodega;});
-  box.style.display='block';
   var sel=ge('posSuc'),cur=_modoEmpleado?sucVentaActual().id:((S.posSuc&&sucById(S.posSuc)&&sucById(S.posSuc).activa!==false)?S.posSuc:sucPrincipal().id);
   S.posSuc=cur===sucPrincipal().id?null:cur;
   sel.innerHTML=act.map(function(x){return '<option value="'+x.id+'"'+(x.id===cur?' selected':'')+'>'+escHtml(x.nombre)+(x.principal?' (principal)':'')+'</option>';}).join('');
@@ -5302,16 +5281,19 @@ function cierreLocal(){
 function corteDenomTotal(){
   var tot=0;document.querySelectorAll('.corte-den').forEach(function(i){tot+=(parseFloat(i.getAttribute('data-den'))||0)*(parseInt(i.value)||0);});
   var el=ge('corteDenTotal');if(el)el.textContent=fmt(r2(tot));
-  var dif=ge('corteDenDif');if(dif){var fondoInp=ge('corteFondo'),fondo=fondoInp?Math.max(0,parseFloat(fondoInp.value)||0):0;var v=vendidoHoySuc(sucVentaActual().id);dif.textContent=fmt(r2(tot-(fondo+v.ef)));}
+  var dif=ge('corteDenDif');if(dif){var fondoInp=ge('corteFondo'),fondo=fondoInp?Math.max(0,parseFloat(fondoInp.value)||0):0;var v=vendidoHoySuc(sucVentaActual().id);var _d=r2(tot-(fondo+v.ef));dif.textContent=fmt(_d)+(_d>0?' · ⚠️ EXCEDENTE':_d<0?' · ⚠️ FALTANTE':' · ✅ Cuadra');}
 }
 function corteLocalHoy(){
+  var _box0=ge('corteLocalBox');
+  if(_box0&&_box0.innerHTML.trim()&&!window.__corteReabrir){_box0.innerHTML='';return;}
+  window.__corteReabrir=false;
   var sucId=sucVentaActual().id;
   var v=vendidoHoySuc(sucId),box=ge('corteLocalBox');
   var fondoInp=ge('corteFondo'),fondo=fondoInp?Math.max(0,parseFloat(fondoInp.value)||0):0;
   var entregar=r2(fondo+v.ef);
   var prods=Object.keys(v.map).map(function(pid){var p=S.products.find(function(x){return x.id===pid;});return '• '+escHtml(p?nombreProd(p):pid)+': '+fmtN(v.map[pid])+' vendido(s) · quedan '+fmtN(p?stockEn(p,sucId):0);}).join('<br>');
   if(box)box.innerHTML='<div class="al ali">🧾 <b>Corte de '+escHtml(sucNombre(sucId))+' hoy:</b> '+v.n+' venta(s) · vendido <b>'+fmt(v.tot)+'</b><br>Efectivo vendido '+fmt(v.ef)+' · tarjeta/transferencia '+fmt(v.tj)+' · fiado otorgado '+fmt(v.fi)+(v.abonosHoy?' · abonos cobrados hoy '+fmt(v.abonosHoy):'')
-    +'<br><label style="display:flex;align-items:center;gap:6px;margin-top:6px">Cambio que se le dio (fondo): <input class="fi" id="corteFondo" type="number" min="0" step="any" inputmode="decimal" value="'+(fondo||'')+'" placeholder="$0" style="width:100px;padding:6px" onchange="corteLocalHoy()"/></label>'
+    +'<br><label style="display:flex;align-items:center;gap:6px;margin-top:6px">Cambio que se le dio (fondo): <input class="fi" id="corteFondo" type="number" min="0" step="any" inputmode="decimal" value="'+(fondo||'')+'" placeholder="$0" style="width:100px;padding:6px" onchange="window.__corteReabrir=true;corteLocalHoy()"/></label>'
     +'<br>💵 <b>Efectivo total a entregar: '+fmt(entregar)+'</b> (fondo '+fmt(fondo)+' + efectivo vendido '+fmt(v.ef)+')'
     +'<br><b>Conteo por denominación:</b> '+[1000,500,200,100,50,20,10,5,2,1].map(function(d){return '$'+d+' × <input class="fi corte-den" data-den="'+d+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" style="width:52px;padding:4px;text-align:center" onchange="corteDenomTotal()"/>';}).join(' ')
     +'<br>Contado en efectivo: <b id="corteDenTotal">$0.00</b> · debe entregar '+fmt(entregar)+' · diferencia <b id="corteDenDif">'+fmt(-entregar)+'</b>'
