@@ -1,4 +1,4 @@
-   <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8"/>
@@ -761,6 +761,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div id="dSalesList"></div>
   </div>
 
+  <!-- BODEGA -->
+  <div class="pg" id="pg-bodega">
+    <div class="sh"><div class="st">🏭 Bodega general</div><button class="btn bp bsm" onclick="openProd(null)">+ Producto</button></div>
+    <p style="font-size:12px;color:var(--soft);line-height:1.6;margin-bottom:9px">Todo el producto llega primero aquí. De la bodega incluyes mercancía al inventario de tu local principal o de cualquier local, en <b>📦 Inventario</b>.</p>
+    <button class="btn bg bfu" style="margin-bottom:9px" onclick="openCompra()">🧾 Ingresar mercancía / compra a bodega</button>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px">
+      <button class="btn bs" style="flex:1;min-width:140px" onclick="openProv(null)">🚚 Registrar proveedor</button>
+      <button class="btn bs" style="flex:1;min-width:140px" onclick="showPg('pg-i')">📦 Transferir a inventarios</button>
+    </div>
+    <div id="bodegaList"></div>
+    <div id="bodegaExtra"></div>
+  </div>
+
   <!-- INVENTARIO -->
   <div class="pg" id="pg-i">
     <div class="sh"><div class="st">📦 Inventario</div><button class="btn bp bsm solo-dueno" onclick="openProd(null)">+ Producto</button></div>
@@ -770,6 +783,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <button class="btn bs" style="flex:1;min-width:150px" onclick="abrirConteo()">📋 Conteo físico firmado</button>
       <button class="btn bs" style="flex:1;min-width:150px" onclick="avisosInventario()">⚠️ Sin código / margen bajo</button>
     </div>
+    <div class="fg" style="margin-bottom:9px"><label class="fl">📦 Inventario de quién</label><select class="fs" id="invSucSel" onchange="S.invSuc=this.value;renderInvSelector();renderInv()"></select></div>
+    <div id="invEnviarBox"></div>
     <div id="invAvisos"></div>
     <div class="fg" style="margin-bottom:9px"><input class="fi" id="invQ" placeholder="🔍 Buscar producto, código, categoría..." oninput="S.invQ=this.value;renderInv()"/></div>
     <div class="pills" id="invFilt">
@@ -1185,15 +1200,15 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <div class="al alp" id="ivaNote" style="display:none;font-size:11px;margin-top:8px">🟣 Propuesta del Paquete Económico 2027, <b>aún no aprobada</b>. Cámbialo aquí solo si ya está vigente.</div>
     </div>
     <div class="card" style="margin-bottom:10px">
-      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--soft);margin-bottom:8px">🏬 Sucursales / puntos de venta</div>
+      <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--soft);margin-bottom:8px">🏭 Bodega general y locales</div>
       <p style="font-size:12px;color:var(--soft);margin-bottom:10px;line-height:1.6">Registra aquí tus locales. En el Punto de Venta podrás elegir en cuál se hizo cada venta; si no eliges, queda en la <b>principal</b>. El SAT sigue viendo todo junto (un solo reporte general); esto es para que tú compares.</p>
       <div id="resumenLocales"></div>
       <div class="fg" style="margin-top:8px"><input class="fi" id="sucBuscar" placeholder="🔎 Buscar un local…" oninput="renderSucList()"/></div>
       <div id="sucList"></div>
       <button class="btn bp bfu" style="margin-top:8px" onclick="openSuc(null)">＋ Crear un local nuevo</button>
       <div style="margin-top:14px;border-top:1px solid var(--b);padding-top:10px">
-        <div style="font-size:12px;font-weight:700;margin-bottom:6px">📦 Control del día por local</div>
-        <p style="font-size:11px;color:var(--soft);line-height:1.6;margin-bottom:8px">Elige el local: <b>envía</b> mercancía desde la principal a vender, mira lo <b>vendido hoy por producto</b> y al cierre captura el <b>conteo físico</b> con cuánto regresó. La diferencia queda registrada y el inventario del local se ajusta a lo contado.</p>
+        <div style="font-size:12px;font-weight:700;margin-bottom:6px">🏭 Bodega → enviar a local y control del día</div>
+        <p style="font-size:11px;color:var(--soft);line-height:1.6;margin-bottom:8px">Todo el producto llega primero a tu <b>bodega general</b>. Elige el local y <b>envía</b> mercancía desde la bodega a vender, mira lo <b>vendido hoy por producto</b> y al cierre captura el <b>conteo físico</b> con cuánto regresó. La diferencia queda registrada y el inventario del local se ajusta a lo contado.</p>
         <div class="fg"><label class="fl">Local</label><select class="fs" id="ctlSuc" onchange="renderControlLocal()"></select></div>
         <div id="ctlLocalBody"></div>
       </div>
@@ -1239,6 +1254,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <div style="font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--soft);margin-bottom:10px">🗑️ Mantenimiento</div>
       <p style="font-size:12px;color:var(--soft);margin-bottom:10px;line-height:1.6">Elimina ventas, gastos e inversiones de fechas antiguas.</p>
       <button class="btn bd bfu" onclick="showM('mClr')">Limpiar datos antiguos</button>
+      <button class="btn bd bfu" style="margin-top:8px" onclick="empezarDeCero()">🧹 Borrar todo y empezar de cero</button>
+      <p style="font-size:11px;color:var(--soft);margin-top:6px;line-height:1.5">Borra productos, ventas y todos los datos de este dispositivo y del respaldo de Drive. Quedan solo las herramientas, tu bodega y tu local principal vacíos. Tu contraseña no cambia.</p>
     </div>
   </div>
 </div>
@@ -1246,6 +1263,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 <!-- BOTTOM NAV -->
 <div class="bnav" id="bnav" style="display:none">
   <button class="bni on" id="bn-d" onclick="showPg('pg-d')"><span class="bnico">🏠</span><span class="bnlbl">Inicio</span><div class="bndot"></div></button>
+  <button class="bni" id="bn-bodega" onclick="showPg('pg-bodega')"><span class="bnico">🏭</span><span class="bnlbl">Bodega</span></button>
   <button class="bni" id="bn-i" onclick="showPg('pg-i')"><span class="bnico">📦</span><span class="bnlbl">Inventario</span></button>
   <button class="bni" id="bn-pos" onclick="showPg('pg-pos')"><span class="bnico">🛒</span><span class="bnlbl">Venta</span></button>
   <button class="bni" id="bn-f" onclick="showPg('pg-f')"><span class="bnico">💰</span><span class="bnlbl">Finanzas</span></button>
@@ -1474,7 +1492,7 @@ function saveIsrEst(){
 }
 
 // ─── NAVIGATION ────────────────────────────────────────────────
-var PM={'pg-d':'bn-d','pg-i':'bn-i','pg-pos':'bn-pos','pg-f':'bn-f','pg-s':'bn-s'};
+var PM={'pg-d':'bn-d','pg-bodega':'bn-bodega','pg-i':'bn-i','pg-pos':'bn-pos','pg-f':'bn-f','pg-s':'bn-s'};
 var _modoEmpleado=false,_empActual=null;
 function quienSoy(){return (typeof _modoEmpleado!=='undefined'&&_modoEmpleado)?(_empActual?('Empleado '+_empActual.nombre):'Empleado'):'Usuario';}
 function auditLog(accion,detalle,monto){
@@ -1584,7 +1602,8 @@ function showPg(id){try{renderAutoTicket();}catch(e){}
   var bn=ge(PM[id]);
   if(bn){bn.classList.add('on');var dot=cel('div');dot.className='bndot';bn.appendChild(dot);}
   if(id==='pg-d')renderDash();
-  if(id==='pg-i')renderInv();
+  if(id==='pg-bodega')renderBodega();
+  if(id==='pg-i'){renderInvSelector();renderInv();}
   if(id==='pg-pos'){setV('posQ','');renderPOS();renderCart();try{cargarPendientesEnPos();}catch(e){}}
   if(id==='pg-f'){renderFin();if(fView==='es')setEsTab(esTab);}
   if(id==='pg-s'){try{renderAuditoria();}catch(e){}setV('sBiz',S.bizName);setV('sIsrEst',S.isrEstPct);renderSucList();}
@@ -1846,8 +1865,10 @@ function renderDash(){
     '<div class="sc"><div class="sl" title="Ventas menos costo de lo vendido en el mes, cobrado o fiado. La ganancia cobrada sin IVA está en Resultados.">Ganancia de lo vendido</div><div class="sv cg">'+fmt(gp)+'</div></div>'+
     '<div class="sc"><div class="sl" title="Cuántos productos distintos tienes dados de alta en el catálogo.">Total productos</div><div class="sv cy">'+S.products.length+'</div></div>'+
     '<div class="sc"><div class="sl" title="Productos sin stock / productos por debajo de su stock mínimo.">Agotados/Bajo</div><div class="sv '+(out.length?'cr':low.length?'cy':'cg')+'">'+out.length+'/'+low.length+'</div></div>';
-  var sorted=[].concat(S.sales).sort(function(a,b){return txDate(b.date)-txDate(a.date);}).slice(0,6);
-  var h='';
+  var _localesUV=S.sucursales.filter(function(x){return !x.bodega&&x.activa!==false;});
+  var _uvSel=(S.uvLocal&&sucById(S.uvLocal))?S.uvLocal:sucPrincipal().id;
+  var sorted=S.sales.filter(function(v){return sucDe(v)===_uvSel;}).slice().sort(cmpVenta).reverse().slice(0,6);
+  var h='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px">'+_localesUV.map(function(x){return '<button class="btn '+(x.id===_uvSel?'bp':'bs')+' bsm" type="button" onclick="S.uvLocal=\''+x.id+'\';renderDash()">'+escHtml(x.nombre)+'</button>';}).join('')+'</div>';
   sorted.forEach(function(s){
     h+='<div class="lr" onclick="showSD(\''+s.id+'\')" style="cursor:pointer">'+
       '<div class="lrico" style="background:rgba(6,214,160,.08)">🛒</div>'+
@@ -1855,7 +1876,7 @@ function renderDash(){
       '<div class="lrsub">'+(s.folio!=null?'#'+s.folio+' · ':'')+fmtD(s.date)+(s.hora?' · '+escHtml(s.hora):'')+' · '+s.st+' · '+s.pm+' · '+estadoRespaldoVenta(s)+'</div></div>'+
       '<div class="lramt cg">'+fmt(s.total)+'</div></div>';
   });
-  if(!h)h='<div class="empty" style="padding:20px 0"><div class="ei">🛒</div><div class="et">Sin ventas este mes</div><button class="btn bp bsm" onclick="showPg(\'pg-pos\')">🛒 Nueva venta</button></div>';
+  if(!sorted.length)h+='<div class="empty" style="padding:20px 0"><div class="ei">🛒</div><div class="et">Sin ventas en este local</div><button class="btn bp bsm" onclick="showPg(\'pg-pos\')">🛒 Nueva venta</button></div>';
   var dl=ge('dSalesList');if(dl)dl.innerHTML=h;
   renderResumenRespaldo();
 }
@@ -1958,6 +1979,53 @@ function avisosSatHtml(){
   return h;
 }
 // ─── INVENTARIO ────────────────────────────────────────────────
+function renderBodega(){
+  var el=ge('bodegaList');if(!el)return;
+  var extra=ge('bodegaExtra');
+  if(extra){
+    var provs=(S.proveedores||[]).map(function(pr){var cs=(S.compras||[]).filter(function(c){return (c.prov||'').toLowerCase()===pr.nombre.toLowerCase();});return '<div class="lr"><div style="flex:1"><div class="lrname">🚚 '+escHtml(pr.nombre)+'</div><div class="lrsub">'+cs.length+' compra(s) · pagado '+fmt(r2(cs.reduce(function(a,c){return a+(c.total||0);},0)))+'</div></div></div>';}).join('');
+    var mermasB=(S.mermas||[]).filter(function(m){return m.sucId==='bodega';});
+    var lotes=(S.lotes||[]).filter(function(l){return (l.qty||0)>0;}).map(function(l){return '<div class="lr"><div style="flex:1"><div class="lrname">🏷️ '+escHtml(l.nombre||'')+' · lote '+escHtml(l.code||'')+'</div><div class="lrsub">'+fmtN(l.qty)+' · caduca: '+(l.cad?fmtD(l.cad):'sin caducidad')+'</div></div></div>';}).join('');
+    extra.innerHTML='<div class="card" style="margin-top:10px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">🚚 Proveedores registrados</div>'+(provs||'<div style="font-size:12px;color:var(--soft)">Sin proveedores todavía.</div>')+'</div>'
+      +'<div class="card" style="margin-top:10px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">🗑️ Mermas en bodega</div>'+(mermasB.length?mermasB.slice(-5).reverse().map(function(m){return '<div class="lr"><div style="flex:1"><div class="lrname">'+escHtml(m.nombre)+' · '+fmtN(m.qty)+' '+escHtml(m.unidad||'')+'</div><div class="lrsub">'+fmtD(m.fecha)+' · '+escHtml(m.motivo||'')+' · costo perdido '+fmt(m.costo||0)+'</div></div></div>';}).join(''):'<div style="font-size:12px;color:var(--soft)">Sin merma en bodega.</div>')+'</div>'
+      +'<div class="card" style="margin-top:10px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">⚠️ Stock mínimo y reorden</div>'+(function(){var bajos=S.products.filter(function(p){return stockEn(p,sucBodega().id)<=(p.minStock||0);});return bajos.length?bajos.map(function(p){return '<div class="lr"><div style="flex:1"><div class="lrname">'+escHtml(nombreProd(p))+'</div><div class="lrsub">En bodega '+fmtN(stockEn(p,sucBodega().id))+' '+escHtml(p.unit)+' · mínimo '+fmtN(p.minStock||0)+' — conviene reordenar</div></div></div>';}).join(''):'<div style="font-size:12px;color:var(--soft)">Todo arriba del mínimo.</div>';})()+'</div>'
+      +'<div class="card" style="margin-top:10px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">🏷️ Lotes y caducidades</div>'+(lotes||'<div style="font-size:12px;color:var(--soft)">Sin lotes todavía: al ingresar mercancía se crea su lote.</div>')+'</div>';
+  }
+  el.innerHTML=alertaCostosHtml()+ (S.products.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'');}).map(function(p){
+    return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">'+escHtml(nombreProd(p))+'</div><div class="lrsub">En bodega: <b>'+fmtN(stockEn(p,sucBodega().id))+'</b> '+escHtml(p.unit)+' · costo '+fmt(p.buyPrice||0)+' · precio '+fmt(p.sellPrice||0)+'</div></div></div>';
+  }).join('')||'<div class="empty"><div class="ei">🏭</div><div class="et">Bodega vacía: registra tu primer producto</div></div>');
+}
+function renderInvSelector(){
+  var sel=ge('invSucSel');if(!sel)return;
+  var locales=S.sucursales.filter(function(x){return !x.bodega&&x.activa!==false;});
+  var cur=_modoEmpleado?sucVentaActual().id:((S.invSuc&&sucById(S.invSuc)&&!sucById(S.invSuc).bodega)?S.invSuc:sucPrincipal().id);
+  S.invSuc=cur;
+  sel.innerHTML=locales.map(function(x){return '<option value="'+x.id+'"'+(x.id===cur?' selected':'')+'>'+escHtml(x.nombre)+(x.principal?' (principal)':'')+'</option>';}).join('');
+  sel.disabled=!!_modoEmpleado;
+  var box=ge('invEnviarBox');if(!box)return;
+  if(_modoEmpleado){box.innerHTML='';return;}
+  box.innerHTML='<div class="card" style="margin-bottom:9px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">🏭 Incluir desde bodega a '+escHtml(sucNombre(cur))+'</div>'
+    +S.products.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'');}).map(function(p){
+      return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">'+escHtml(nombreProd(p))+'</div><div class="lrsub">Bodega: <b>'+fmtN(stockEn(p,sucBodega().id))+'</b> · aquí: <b>'+fmtN(stockEn(p,cur))+'</b> '+escHtml(p.unit)+'</div></div>'
+      +'<input class="fi inv-enviar" data-pid="'+p.id+'" type="number" min="0" step="any" inputmode="decimal" placeholder="Incluir" style="width:84px;padding:8px;text-align:center"/></div>';
+    }).join('')
+    +'<button class="btn bp bfu" style="margin-top:8px" onclick="incluirDesdeBodega()">📦 Incluir en este inventario</button></div>';
+}
+function incluirDesdeBodega(){
+  if(_modoEmpleado){toast('👤 Esa función es solo del usuario','#f97316');return;}
+  var sucId=S.invSuc||sucPrincipal().id,n=0,faltaron=[];
+  document.querySelectorAll('.inv-enviar').forEach(function(inp){
+    var qty=rq(parseFloat(inp.value)||0);if(qty<=0)return;
+    var p=S.products.find(function(x){return x.id===inp.getAttribute('data-pid');});if(!p)return;
+    if(p.tipo!=='granel')qty=Math.floor(qty);if(qty<=0)return;
+    if(stockEn(p,sucBodega().id)<qty){faltaron.push(nombreProd(p)+' (solo hay '+fmtN(stockEn(p,sucBodega().id))+' en bodega)');return;}
+    moverStockSuc(p,sucBodega().id,sucId,qty);
+    S.traspasos=S.traspasos||[];S.traspasos.push({id:uid(),fecha:today(),hora:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),pid:p.id,nombre:nombreProd(p),qty:qty,desde:sucBodega().id,hacia:sucId,quien:quienSoy()});
+    auditLog('Bodega → '+sucNombre(sucId)+': '+nombreProd(p),fmtN(qty)+' '+p.unit,r2(qty*(p.buyPrice||0)));n++;
+  });
+  persist();renderInvSelector();renderInv();renderPOS();
+  toast(faltaron.length?('⚠️ Incluido parcial: NO alcanzó en bodega para '+faltaron.join(', ')):(n?('📦 Incluido en '+sucNombre(sucId)+' ✓ ya puede vender de ese inventario'):'Escribe cuánto incluir de cada producto'),faltaron.length?'#f97316':'#06d6a0');
+}
 function renderInv(){
   var prods=S.products.slice();
   var q=(S.invQ||'').toLowerCase();
@@ -6030,6 +6098,18 @@ function renderCharts(){
 }
 
 // ─── CLEAN ─────────────────────────────────────────────────────
+async function empezarDeCero(){
+  if(_modoEmpleado){toast('👤 Esa función es solo del usuario','#f97316');return;}
+  if(!confirm('¿Borrar TODO y empezar de cero? Se borran productos, ventas, inventario y finanzas de este dispositivo y del respaldo de Drive. No se puede deshacer.'))return;
+  if(!confirm('Última confirmación: ¿seguro que quieres la aplicación limpia, sin ningún dato?'))return;
+  ['products','sales','expenses','investments','gastosFijos','deudas','cxcp','proveedores','activosFijos','capital','conciliacion','lotes','compras','movs','empleados','traspasos','cierresLocal','ticketsCancelados','auditoria','conexiones'].forEach(function(k){S[k]=[];});
+  S.folioSeq=0;S.reparto={};S.resico={};
+  if(S.sucursales)S.sucursales.forEach(function(x){x.inventario={};x.historial=[];x.abierto=true;});
+  persist();
+  try{if(window.GD&&GD.tok&&typeof drvSave==='function')await drvSave();}catch(e){}
+  toast('🧹 Aplicación limpia: sin datos, lista para ingresar información nueva','#06d6a0');
+  setTimeout(function(){location.reload();},900);
+}
 function doClean(){
   if(_modoEmpleado){toast('👤 Esa función es solo del usuario','#f97316');return;}
   var months=parseInt(getV('clrRange'))||6;
@@ -6550,3 +6630,4 @@ window.addEventListener('load',function(){pintarNet();verificarConexionReal();se
 
 </body>
 </html>
+
