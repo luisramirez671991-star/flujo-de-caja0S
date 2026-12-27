@@ -280,7 +280,19 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   #ticketDoc{width:72mm;border-radius:0;padding:2mm}
 }
 </style>
-</head>
+
+<style>
+/* Interfaz profesional */
+.card{border-radius:16px;box-shadow:0 4px 18px rgba(0,0,0,.28);border:1px solid var(--b)}
+.btn{border-radius:12px;font-weight:700;letter-spacing:.2px;transition:transform .08s ease,opacity .15s ease}
+.btn:active{transform:scale(.97)}
+.fi{border-radius:12px}
+.pg{max-width:1100px;margin:0 auto;padding-bottom:96px}
+@media(min-width:900px){.pg{padding-left:28px;padding-right:28px}.sc{border-radius:16px}}
+@media(max-width:640px){body{font-size:15px}.btn{min-height:44px}}
+.ct{letter-spacing:.3px}
+</style>
+<style>#toast{font-size:12px!important;padding:8px 14px!important;border-radius:20px!important;max-width:86vw!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}</style></head>
 <body>
 <div id="toast"></div>
 
@@ -1160,7 +1172,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
       <div class="swrow"><div><div class="swlbl">Copias en lote al corte del día</div><div class="lrsub">Incluye tickets de cancelación con su mismo folio</div></div>
       <button class="pill" id="autoTicketBtn" onclick="toggleAutoTicket()">☐ No</button></div>
       <button class="btn bp bfu" onclick="guardarMiWhats()">💾 Guardar mi número</button>
-      <div class="fg" style="margin-top:10px"><label class="fl">Leyenda del ticket (para todos los tickets)</label><input class="fi" id="ticketLeyendaInp" type="text" placeholder="Ej. ¡Feliz Navidad! · ¡Feliz Año Nuevo! · Que tenga una excelente semana"/></div>
+      <div class="fg" style="margin-top:10px"><label class="fl">Leyenda del ticket (para todos los tickets)</label><div class="fg"><label class="fl">🎯 Meta de ventas del mes ($)</label><input class="fi" id="metaMensualInp" type="number" min="0" step="any" inputmode="decimal" placeholder="Ej. 50000" onchange="S.metaMensual=Math.max(0,parseFloat(this.value)||0);persist();renderDash();toast('🎯 Meta del mes guardada ✓','#06d6a0')"/></div>
+        <input class="fi" id="ticketLeyendaInp" type="text" placeholder="Ej. ¡Feliz Navidad! · ¡Feliz Año Nuevo! · Que tenga una excelente semana"/></div>
       <button class="btn bs bfu" onclick="guardarLeyendaTicket()">💾 Guardar leyenda</button>
       <p style="font-size:11px;color:var(--soft);margin-top:6px;line-height:1.5">El saludo sale solo según la hora: buenos días, buenas tardes o buenas noches, y «gracias por su compra». La leyenda que escribas aquí sale en todos los tickets, tuyos y de tus empleados, hasta que la cambies.</p>
     </div>
@@ -1563,6 +1576,16 @@ function avisosInventario(){
   el.innerHTML=h;
 }
 function unidadReal(p){return tipoDe(p)==='granel'?'litros':'piezas';}
+function avisoCaducidadWhats(){
+  if(_modoEmpleado){toast('👤 Esa función es solo del usuario','#f97316');return;}
+  if(waNum(S.miWhats).length<12){toast('Registra tu WhatsApp en Ajustes → Mi ticket automático','#f97316');return;}
+  var hoy=today(),porCad=(S.lotes||[]).filter(function(l){return l.qty>0&&l.caduca&&l.caduca<=new Date(Date.now()+15*86400000).toISOString().slice(0,10);});
+  if(!porCad.length){toast('✅ Nada por caducar en 15 días','#06d6a0');return;}
+  var L=['⏰ POR CADUCAR — '+hoy,'Ramirez - Selecto','------------------------------'];
+  porCad.forEach(function(l){var p=S.products.find(function(x){return x.id===l.pid;});L.push('• '+(p?nombreProd(p):l.pid)+' · lote '+l.code+' · '+fmtN(l.qty)+' · caduca '+fmtD(l.caduca));});
+  L.push('Véndelo primero o baja el precio antes de perderlo.');
+  window.open('https://wa.me/'+waNum(S.miWhats)+'?text='+encodeURIComponent(L.join('\n')),'_blank');
+}
 function listaComprasWhats(){
   if(_modoEmpleado){toast('👤 Modo empleado: la lista de compras es del usuario','#f97316');return;}
   if(waNum(S.miWhats).length<12){toast('Registra tu WhatsApp en Ajustes → Mi ticket automático','#f97316');showPg('pg-s');return;}
@@ -1570,6 +1593,8 @@ function listaComprasWhats(){
   if(!bajos.length){toast('✅ Nada por acabarse: todo arriba del mínimo','#06d6a0');return;}
   var L=['🛒 LO QUE HACE FALTA — '+today(),'Ramirez - Selecto','------------------------------'];
   bajos.forEach(function(p){
+    var ult=(S.compras||[]).filter(function(c){return c.pid===p.id;}).slice(-1)[0];
+    L.push('• '+nombreProd(p)+': quedan '+fmtN(p.stock)+' '+p.unit+' (mínimo '+fmtN(p.minStock||0)+')'+(ult?' · proveedor: '+(ult.prov||'—')+' · último costo '+fmt(ult.costoU):''));
     var pedir=Math.max(1,Math.ceil((p.minStock||0)*2-p.stock));
     L.push('• '+nombreProd(p)+(p.code?' ('+p.code+')':'')+' — quedan '+fmtN(p.stock)+' '+unidadReal(p)+' · pedir ~'+pedir+' '+unidadReal(p));
   });
@@ -1841,13 +1866,15 @@ function renderDash(){
   el('hSales',fmt(rev));el('hCost',fmt(cst));el('hExp',fmt(exp));el('hMargin',mgn.toFixed(1)+'%');
   var low=S.products.filter(function(p){return p.stock>0&&p.stock<=(p.minStock||0);});
   var out=S.products.filter(function(p){return p.stock<=0;});
+  var al='';var metaMes=S.metaMensual||0;
+  if(metaMes>0){var pctMeta=Math.min(100,Math.round(vendidoMes/metaMes*100));al+='<div class="al ali">🎯 Meta del mes: <b>'+fmt(vendidoMes)+'</b> de '+fmt(metaMes)+' ('+pctMeta+'%)<div style="height:8px;background:var(--surface2);border-radius:4px;margin-top:5px"><div style="height:8px;width:'+pctMeta+'%;background:var(--accent);border-radius:4px"></div></div></div>';}
   var al='';
   if(out.length)al+='<div class="al ald">🔴 '+out.length+' producto(s) agotado(s): '+out.slice(0,3).map(function(p){return escHtml(p.name);}).join(', ')+(out.length>3?'…':'')+'</div>';
   if(low.length)al+='<div class="al alw">⚠️ '+low.length+' producto(s) con stock bajo o en mínimo</div>';
   var _fiados=S.sales.filter(function(v){return v.pm==='fiado'&&fiadoSaldo(v)>0;}).sort(cmpVenta);
   if(_fiados.length)al+='<div class="al alw" style="font-size:12px">📝 <b>Vendido y fiado, por cobrar: '+fmt(r2(_fiados.reduce(function(a,v){return a+fiadoSaldo(v);},0)))+'</b>'+_fiados.map(function(v){
-    var dias=Math.max(0,Math.round((txDate(today())-txDate(v.date))/86400000));
-    return '<br>• '+escHtml(v.cliente||'(sin nombre)')+' te debe <b>'+fmt(fiadoSaldo(v))+'</b> de '+fmt(v.total)+' · desde el '+fmtD(v.date)+(dias?' (hace '+dias+' día'+(dias===1?'':'s')+')':' (hoy)')+' · '+escHtml(sucNombre(sucDe(v)))+(fiadoAbonado(v)>0?' · ya abonó '+fmt(fiadoAbonado(v)):' · sin abonos');
+    var dias=Math.max(0,Math.round((txDate(today())-txDate(v.date))/86400000));var vencido=dias>15?' · ⚠️ VENCIDO':'';
+    return '<br>• '+escHtml(v.cliente||'(sin nombre)')+' te debe <b>'+fmt(fiadoSaldo(v))+'</b> de '+fmt(v.total)+' · desde el '+fmtD(v.date)+(dias?' (hace '+dias+' día'+(dias===1?'':'s')+')':' (hoy)')+' · '+escHtml(sucNombre(sucDe(v)))+(fiadoAbonado(v)>0?' · ya abonó '+fmt(fiadoAbonado(v)):' · sin abonos')+vencido;
   }).join('')+'</div>';
   al+=corteHoyHtml();
   al+=avisosSatHtml();if(!_modoEmpleado)al+=avisoRespaldoHtml();
@@ -2004,12 +2031,18 @@ function renderInvSelector(){
   sel.disabled=!!_modoEmpleado;
   var box=ge('invEnviarBox');if(!box)return;
   if(_modoEmpleado){box.innerHTML='';return;}
+  var _q=(S.invBodegaQ||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+  var _prods=S.products.filter(function(p){if(!_q)return true;var t=(p.name+' '+(p.code||'')+' '+(p.cat||'')+' '+(p.presentacion||'')+' '+(p.tipo||'')).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');return _q.split(/\s+/).every(function(w){return t.indexOf(w)>=0;});});
   box.innerHTML='<div class="card" style="margin-bottom:9px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">🏭 Incluir desde bodega a '+escHtml(sucNombre(cur))+'</div>'
-    +S.products.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'');}).map(function(p){
+    +'<input class="fi" id="invBodegaQ" placeholder="🔍 Buscar en bodega: nombre, código, aromatizante…" value="'+escHtml(S.invBodegaQ||'')+'" oninput="S.invBodegaQ=this.value;renderInvSelector();var i=ge(\'invBodegaQ\');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length);}" style="margin-bottom:8px"/>'
+    +(_prods.length?'':'<div style="font-size:12px;color:var(--soft)">Ningún producto de bodega coincide con tu búsqueda.</div>')
+    +_prods.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'');}).map(function(p){
       return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">'+escHtml(nombreProd(p))+'</div><div class="lrsub">Bodega: <b>'+fmtN(stockEn(p,sucBodega().id))+'</b> · aquí: <b>'+fmtN(stockEn(p,cur))+'</b> '+escHtml(p.unit)+'</div></div>'
-      +'<input class="fi inv-enviar" data-pid="'+p.id+'" type="number" min="0" step="any" inputmode="decimal" placeholder="Incluir" style="width:84px;padding:8px;text-align:center"/></div>';
+      +'<input class="fi inv-enviar" data-pid="'+p.id+'" type="number" min="0" step="any" inputmode="decimal" placeholder="Incluir" style="width:76px;padding:8px;text-align:center"/>'
+      +'<input class="fi inv-regresar" data-pid="'+p.id+'" type="number" min="0" step="any" inputmode="decimal" placeholder="Regresar" style="width:76px;padding:8px;text-align:center"/></div>';
     }).join('')
-    +'<button class="btn bp bfu" style="margin-top:8px" onclick="incluirDesdeBodega()">📦 Incluir en este inventario</button></div>';
+    +'<button class="btn bp bfu" style="margin-top:8px" onclick="incluirDesdeBodega()">📦 Incluir en este inventario</button>'
+    +'<button class="btn bw bfu" style="margin-top:6px" onclick="regresarDesdeInventario()">↩️ Regresar a bodega</button></div>';
 }
 function incluirDesdeBodega(){
   if(_modoEmpleado){toast('👤 Esa función es solo del usuario','#f97316');return;}
@@ -2025,6 +2058,21 @@ function incluirDesdeBodega(){
   });
   persist();renderInvSelector();renderInv();renderPOS();
   toast(faltaron.length?('⚠️ Incluido parcial: NO alcanzó en bodega para '+faltaron.join(', ')):(n?('📦 Incluido en '+sucNombre(sucId)+' ✓ ya puede vender de ese inventario'):'Escribe cuánto incluir de cada producto'),faltaron.length?'#f97316':'#06d6a0');
+}
+function regresarDesdeInventario(){
+  if(_modoEmpleado){toast('👤 Esa función es solo del usuario','#f97316');return;}
+  var sucId=S.invSuc||sucPrincipal().id,n=0,faltaron=[];
+  document.querySelectorAll('.inv-regresar').forEach(function(inp){
+    var qty=rq(parseFloat(inp.value)||0);if(qty<=0)return;
+    var p=S.products.find(function(x){return x.id===inp.getAttribute('data-pid');});if(!p)return;
+    if(p.tipo!=='granel')qty=Math.floor(qty);if(qty<=0)return;
+    if(stockEn(p,sucId)<qty){faltaron.push(nombreProd(p)+' (este local solo tiene '+fmtN(stockEn(p,sucId))+')');return;}
+    moverStockSuc(p,sucId,sucBodega().id,qty);
+    S.traspasos=S.traspasos||[];S.traspasos.push({id:uid(),fecha:today(),hora:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),pid:p.id,nombre:nombreProd(p),qty:qty,desde:sucId,hacia:sucBodega().id,quien:quienSoy()});
+    auditLog('Regreso a bodega: '+nombreProd(p),fmtN(qty)+' '+p.unit+' ← '+sucNombre(sucId),r2(qty*(p.buyPrice||0)));n++;
+  });
+  persist();renderInvSelector();renderInv();renderPOS();
+  toast(faltaron.length?('⚠️ Regreso parcial: '+faltaron.join(', ')):(n?('↩️ Regresado a bodega desde '+sucNombre(sucId)+' ✓'):'Escribe cuánto regresar de cada producto'),faltaron.length?'#f97316':'#06d6a0');
 }
 function renderInv(){
   var prods=S.products.slice();
@@ -3577,7 +3625,7 @@ function delDeuda(id){
 function alertaCostosHtml(){
   var subidas=(S.historialPrecios||[]).filter(function(h){return h.campo==='costo'&&(h.variacionPct||0)>0.03;}).slice(-5).reverse();
   if(!subidas.length)return '';
-  return '<div class="al alw" style="font-size:12px;margin-bottom:8px">📈 <b>Subió el costo:</b>'+subidas.map(function(h){return '<br>• '+escHtml(h.nombre)+': antes '+fmt(h.valorAnterior)+' → ahora '+fmt(h.valorNuevo)+' (+'+Math.round(h.variacionPct*100)+'%) desde el '+fmtD(h.fecha)+'. Tú decides: cambiar de proveedor, cambiar el envío o ajustar tu precio.';}).join('')+'</div>';
+  return '<div class="al alw" style="font-size:12px;margin-bottom:8px">📈 <b>Subió el costo:</b>'+subidas.map(function(h){var _p=S.products.find(function(x){return x.name===h.nombre;});var _sug=_p&&h.valorAnterior>0?r2(_p.sellPrice*(h.valorNuevo/h.valorAnterior)):0;return '<br>• '+escHtml(h.nombre)+': antes '+fmt(h.valorAnterior)+' → ahora '+fmt(h.valorNuevo)+' (+'+Math.round(h.variacionPct*100)+'%) desde el '+fmtD(h.fecha)+(_sug?'. Precio sugerido para no perder margen: <b>'+fmt(_sug)+'</b>':'')+'. Tú decides: cambiar de proveedor, cambiar el envío o ajustar tu precio.';}).join('')+'</div>';
 }
 function renderProv(){
   ge('pvEmpty').style.display=S.proveedores.length?'none':'block';
@@ -5235,6 +5283,11 @@ function cierreLocal(){
   persist();renderControlLocal();renderInv();renderPOS();try{renderSucList();}catch(e){}renderDash();
   toast(diferencias.length?('🌙 Cierre guardado con '+diferencias.length+' diferencia(s): revísalas arriba'):('🌙 Cierre de '+sucNombre(sucId)+' guardado: todo cuadró ✓'),'#06d6a0');
 }
+function corteDenomTotal(){
+  var tot=0;document.querySelectorAll('.corte-den').forEach(function(i){tot+=(parseFloat(i.getAttribute('data-den'))||0)*(parseInt(i.value)||0);});
+  var el=ge('corteDenTotal');if(el)el.textContent=fmt(r2(tot));
+  var dif=ge('corteDenDif');if(dif){var fondoInp=ge('corteFondo'),fondo=fondoInp?Math.max(0,parseFloat(fondoInp.value)||0):0;var v=vendidoHoySuc(sucVentaActual().id);dif.textContent=fmt(r2(tot-(fondo+v.ef)));}
+}
 function corteLocalHoy(){
   var sucId=sucVentaActual().id;
   var v=vendidoHoySuc(sucId),box=ge('corteLocalBox');
@@ -5244,6 +5297,8 @@ function corteLocalHoy(){
   if(box)box.innerHTML='<div class="al ali">🧾 <b>Corte de '+escHtml(sucNombre(sucId))+' hoy:</b> '+v.n+' venta(s) · vendido <b>'+fmt(v.tot)+'</b><br>Efectivo vendido '+fmt(v.ef)+' · tarjeta/transferencia '+fmt(v.tj)+' · fiado otorgado '+fmt(v.fi)+(v.abonosHoy?' · abonos cobrados hoy '+fmt(v.abonosHoy):'')
     +'<br><label style="display:flex;align-items:center;gap:6px;margin-top:6px">Cambio que se le dio (fondo): <input class="fi" id="corteFondo" type="number" min="0" step="any" inputmode="decimal" value="'+(fondo||'')+'" placeholder="$0" style="width:100px;padding:6px" onchange="corteLocalHoy()"/></label>'
     +'<br>💵 <b>Efectivo total a entregar: '+fmt(entregar)+'</b> (fondo '+fmt(fondo)+' + efectivo vendido '+fmt(v.ef)+')'
+    +'<br><b>Conteo por denominación:</b> '+[1000,500,200,100,50,20,10,5,2,1].map(function(d){return '$'+d+' × <input class="fi corte-den" data-den="'+d+'" type="number" min="0" step="1" inputmode="numeric" placeholder="0" style="width:52px;padding:4px;text-align:center" onchange="corteDenomTotal()"/>';}).join(' ')
+    +'<br>Contado en efectivo: <b id="corteDenTotal">$0.00</b> · debe entregar '+fmt(entregar)+' · diferencia <b id="corteDenDif">'+fmt(-entregar)+'</b>'
     +(prods?'<br>'+prods:'')+'</div>';
 }
 function renderEmpleados(){
@@ -5417,8 +5472,27 @@ function renderResumenLocales(){
   el.innerHTML='<div class="al ali" style="font-size:12px;line-height:1.7">🏬 <b>Resumen de tus locales</b><br>'
     +'🏠 Local principal: <b>'+escHtml(sucPrincipal().nombre)+'</b> · 🏬 locales adicionales activos: <b>'+brazos.length+'</b> · 🟢 locales abiertos ahora: <b>'+abiertos+' de '+S.sucursales.filter(function(x){return x.activa!==false;}).length+'</b><br>'
     +'🧾 Vendido hoy entre todos: <b>'+fmt(totHoy)+'</b>'+(mejor&&mejor.v.tot>0?' · el local que más vendió hoy: <b>'+escHtml(mejor.x.nombre)+'</b> ('+fmt(mejor.v.tot)+')':'')
-    +graficaLocalesHtml()
+    +graficaLocalesHtml()+analisisFinHtml()
     +'<br><span style="opacity:.85">Cada local vende y se controla por separado, con su encargado y su historial; toda la información se concentra en el local principal y se registra como una sola empresa para tu cierre y el SAT cada mes. Puedes crear los locales que necesites o retirar uno sin afectar a los demás.</span></div>';
+}
+function analisisFinHtml(){
+  var barra=function(pct,color){return '<div style="height:8px;background:var(--surface2);border-radius:4px;margin:3px 0 7px"><div style="height:8px;width:'+Math.max(2,Math.min(100,pct))+'%;background:'+color+';border-radius:4px"></div></div>';};
+  var h='<div class="card" style="margin-top:10px"><div class="ct">🏆 Ranking de productos</div>';
+  var map={};S.sales.forEach(function(v){(v.items||[]).forEach(function(it){map[it.pid]=(map[it.pid]||0)+(it.qty||0);});});
+  var rank=S.products.map(function(p){return {p:p,q:map[p.id]||0};}).sort(function(a,b){return b.q-a.q;});
+  var maxQ=rank.length?rank[0].q:0;
+  h+=rank.slice(0,10).map(function(r){return '<div style="font-size:12px">'+escHtml(nombreProd(r.p))+' · <b>'+fmtN(r.q)+'</b> vendido(s)</div>'+barra(maxQ?r.q/maxQ*100:0,'var(--accent)');}).join('')||'<div style="font-size:12px;color:var(--soft)">Sin ventas todavía.</div>';
+  var dormidos=rank.filter(function(r){return r.q===0&&r.p.stock>0;});
+  if(dormidos.length)h+='<div style="font-size:12px;color:#f97316">💤 Sin venderse con existencia: '+dormidos.slice(0,5).map(function(r){return escHtml(nombreProd(r.p));}).join(', ')+'</div>';
+  h+='</div><div class="card" style="margin-top:10px"><div class="ct">🕐 Hora pico de ventas</div>';
+  var horas={};S.sales.forEach(function(v){var hh=parseInt((v.hora||'').split(':')[0]);if(!isNaN(hh))horas[hh]=(horas[hh]||0)+1;});
+  var maxH=Math.max.apply(null,Object.values(horas).concat([0]));
+  h+=Object.keys(horas).sort(function(a,b){return a-b;}).map(function(hh){return '<div style="font-size:12px">'+hh+':00 · <b>'+horas[hh]+'</b> venta(s)</div>'+barra(maxH?horas[hh]/maxH*100:0,'#06d6a0');}).join('')||'<div style="font-size:12px;color:var(--soft)">Sin ventas todavía.</div>';
+  h+='</div><div class="card" style="margin-top:10px"><div class="ct">⚖️ Comparador de proveedores</div>';
+  var comp={};(S.compras||[]).forEach(function(c){if(!c.prov)return;comp[c.pid]=comp[c.pid]||{};if(!comp[c.pid][c.prov]||c.costoU<comp[c.pid][c.prov])comp[c.pid][c.prov]=c.costoU;});
+  var filas=Object.keys(comp).map(function(pid){var p=S.products.find(function(x){return x.id===pid;});var provs=Object.keys(comp[pid]).sort(function(a,b){return comp[pid][a]-comp[pid][b];});return '<div style="font-size:12px;margin-bottom:5px"><b>'+escHtml(p?nombreProd(p):pid)+'</b>: '+provs.map(function(pr,i){return (i===0?'✅ ':'')+escHtml(pr)+' '+fmt(comp[pid][pr]);}).join(' · ')+'</div>';});
+  h+=filas.join('')||'<div style="font-size:12px;color:var(--soft)">Registra compras con proveedor en Bodega y aquí verás quién te da más barato cada producto.</div>';
+  return h+'</div>';
 }
 function graficaLocalesHtml(){
   var locales=S.sucursales.filter(function(x){return !x.bodega&&x.activa!==false;});
@@ -6255,7 +6329,7 @@ function drvInit(){
         GD.tok=r.access_token;GD.exp=Date.now()+((r.expires_in||3600)*1000);GD.wasConn=true;
         try{sessionStorage.setItem('gd_ios1',r.access_token);sessionStorage.setItem('gd_ios1_exp',String(GD.exp));}catch(e){}
         gapi.client.setToken({access_token:r.access_token});
-        drvUI(true);pintarLoginDrive('🟢 Drive conectado con éxito','#34d399');setTimeout(function(){try{if(!_modoEmpleado){exportExcelFull(true);exportFinanzasPersonal(true);}}catch(e){}},3000);
+        drvUI(true);pintarLoginDrive('🟢 Drive conectado con éxito','#34d399');setTimeout(function(){try{if(!_modoEmpleado){exportExcelFull(true);exportFinanzasPersonal(true);respaldoCada3Dias();}}catch(e){}},3000);
         if(wasRefresh){drvSt('☁️ Sesión de Drive renovada','#34d399');if(isDirty())drvSave();}
         else{drvSt('✅ Conectado a Google Drive','#34d399');drvLoad();}
       }
@@ -6425,6 +6499,17 @@ function subirExcelADrive(wb,nombreArchivo,carpeta){
     if(r&&r.ok)toast('📁 Guardado en Drive → Ramirez - Selecto → '+carpeta+' → '+nombreArchivo,'#06d6a0');
     else toast('📥 Excel descargado; no se pudo subir a Drive, inténtalo de nuevo','#f97316');
   }).catch(function(){toast('📥 Excel descargado; no se pudo subir a Drive, inténtalo de nuevo','#f97316');});
+}
+function respaldoCada3Dias(){
+  try{
+    var ult=lsGet('ultRespaldo3')||'';
+    var dias=ult?Math.floor((Date.now()-new Date(ult).getTime())/86400000):99;
+    if(dias<3)return;
+    if(typeof XLSX==='undefined')return;
+    exportExcelFull(true);
+    lsSet('ultRespaldo3',new Date().toISOString());
+    toast('🛡️ Copia de respaldo con fecha guardada en Drive (cada 3 días)','#06d6a0');
+  }catch(e){}
 }
 function drvExpired(){pintarLoginDrive('🟡 Drive se desconectó: vuelve a conectar','#fbbf24');
   GD.tok=null;GD.fId=null;GD.folderId=null;GD.exp=0;GD.saving=false;try{sessionStorage.removeItem('gd_ios1');sessionStorage.removeItem('gd_ios1_exp');}catch(e){}
@@ -6630,4 +6715,3 @@ window.addEventListener('load',function(){pintarNet();verificarConexionReal();se
 
 </body>
 </html>
-
