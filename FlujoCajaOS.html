@@ -149,8 +149,8 @@ input,select,button,textarea{font-family:inherit;font-size:14px}
 .mbox{background:var(--card);border:1px solid var(--b2);border-radius:22px 22px 0 0;width:min(500px,100%);max-height:93vh;overflow-y:auto;padding:22px 17px 30px}
 .mt{font-size:16px;font-weight:800;letter-spacing:-.4px;margin-bottom:15px;display:flex;justify-content:space-between;align-items:center}
 .mc{background:var(--c2);border:1px solid var(--b);border-radius:7px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--soft);font-size:15px;flex-shrink:0}
-#toast{max-width:92vw;white-space:normal;text-align:center;position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-70px);padding:10px 20px;border-radius:28px;font-size:13px;font-weight:700;z-index:9999;color:#050810;transition:transform .35s cubic-bezier(.34,1.56,.64,1);pointer-events:auto;cursor:pointer}
-#toast.on{transform:translateX(-50%) translateY(0)}
+#toast{max-width:92vw;white-space:normal;text-align:center;position:fixed;top:18px;left:50%;transform:translateX(-50%) translateY(-220%);opacity:0;visibility:hidden;padding:10px 20px;border-radius:28px;font-size:13px;font-weight:700;z-index:9999;color:#050810;transition:transform .35s cubic-bezier(.34,1.56,.64,1),opacity .3s,visibility .35s;pointer-events:none;cursor:pointer}
+#toast.on{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;pointer-events:auto}
 .cg{color:#34d399}.cr{color:#fb7185}.cb{color:#60a5fa}.cy{color:#fbbf24}.cp{color:#a78bfa}.ct{color:#2dd4bf}.cs{color:var(--soft)}
 #drvbar{font-size:10px;color:var(--mut);padding:4px 16px;background:var(--c1);border-bottom:1px solid var(--b);text-align:center;display:block;overflow-wrap:anywhere}
 @media(max-width:480px){.g4{grid-template-columns:1fr 1fr}.g3{grid-template-columns:1fr 1fr}}
@@ -1376,7 +1376,9 @@ async function doLogin(){
     var e=ge('lerr');e.style.display='block';setTimeout(function(){e.style.display='none';},3000);
   }
 }
-function doLogout(){S.posCart=[];_lastSaleId=null;_ventasEnPos=[];try{clearCart();}catch(e){}_modoEmpleado=false;_empActual=null;document.body.classList.remove('empleado');var _b=ge('empBtn');if(_b)_b.textContent='👤 Empleado';var _d=ge('drvBtn');if(_d)_d.style.display='';ge('app').style.display='none';ge('bnav').style.display='none';ge('lw').style.display='flex';setV('lpass','');}
+function doLogout(){
+  document.querySelectorAll('.ov').forEach(function(e){e.style.display='none';});
+  var _t=ge('toast');if(_t)_t.classList.remove('on');_conteoGuardado=null;S.posCart=[];_lastSaleId=null;_ventasEnPos=[];try{clearCart();}catch(e){}_modoEmpleado=false;_empActual=null;document.body.classList.remove('empleado');var _b=ge('empBtn');if(_b)_b.textContent='👤 Empleado';var _d=ge('drvBtn');if(_d)_d.style.display='';ge('app').style.display='none';ge('bnav').style.display='none';ge('lw').style.display='flex';setV('lpass','');}
 async function chPass(){
   var o=getV('oldP'),n=getV('newP'),c=getV('cfmP');
   if(!(await passOk(o))){toast('Contraseña actual incorrecta','#f43f5e');return;}
@@ -2326,7 +2328,7 @@ function undoLastSale(){
   var aMerma=_modoEmpleado?false:!confirm('¿La mercancía regresa al inventario?\n\nAceptar = se reintegra al inventario (ej. el litro o los 20 litros vuelven a existencia).\nCancelar = se va a MERMA (se derramó, se echó a perder o ya no se puede vender) y NO regresa al inventario.');
   sVenta.items.forEach(function(it){var pr=S.products.find(function(x){return x.id===it.pid;});if(pr){
     if(aMerma){movLog(pr,'salida',-it.qty,_lastSaleId,'Merma por venta cancelada');}
-    else{ensureStockSuc(pr);var _sv2=(_lastSaleSuc||sucPrincipal().id);pr.stockSuc[_sv2]=rq((pr.stockSuc[_sv2]||0)+it.qty);pr.stock=rq((pr.stock||0)+it.qty);movLog(pr,'devolucion',it.qty,_lastSaleId,'Venta deshecha');syncLotes(pr,{origen:'Devolución (venta deshecha)'});}
+    else{ensureStockSuc(pr);var _sv2=sucDe(sVenta);pr.stockSuc[_sv2]=rq((pr.stockSuc[_sv2]||0)+it.qty);pr.stock=rq((pr.stock||0)+it.qty);movLog(pr,'devolucion',it.qty,_lastSaleId,'Venta deshecha');syncLotes(pr,{origen:'Devolución (venta deshecha)'});}
   }});
   S.sales=S.sales.filter(function(x){return x.id!==_lastSaleId;});
   _lastSaleId=null;var b=ge('undoSaleBtn');if(b)b.style.display='none';
@@ -3123,7 +3125,7 @@ function renderConciliacion(){
     else if(pct<10){el.className='lramt cy';}
     else{el.className='lramt cr';}
   }
-  pintarDif('conDifIngresos','conDifIngresosSub',sinIva(ingresos),decIngresos);
+  pintarDif('conDifIngresos','conDifIngresosSub',_fc.ingresos,decIngresos);
   pintarDif('conDifGastos','conDifGastosSub',misGastos,decDeducciones);
   renderVerificacionCierre();
 }
@@ -3591,12 +3593,11 @@ function exportContadorAnual(){
   wsAnual.push(['TOTAL DEL AÑO',totIng,totIngSin,totGas,totUtil]);
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(wsAnual),'Resumen Anual');
 
-  var wsIngAnual=[['Sucursal','Fecha','Productos','Total (con IVA)','Total (sin IVA)','Costo','Forma de Pago','¿Facturada?','Estatus de cobro']];
-  S.sales.filter(function(s){return parseInt(String(s.date).slice(0,4),10)===y;}).sort(function(a,b){return a.date<b.date?-1:1;})
-    .forEach(function(s){
-      var desc=s.items.map(function(it){return it.qty+'x '+it.name+(it.presentacion?' · '+it.presentacion:'');}).join('; ');
-      wsIngAnual.push([sucNombre(sucDe(s)),s.date,desc,s.total,sinIva(s.total),s.cost,s.pm,s.facturada?'Sí':'No',estatusCobro(s)]);
-    });
+  var wsIngAnual=[['Sucursal','Fecha cobro','Fecha venta','Productos','Total cobrado (con IVA)','Total cobrado (sin IVA)','Costo proporcional','Forma de Pago','¿Facturada?','Estatus de cobro']];
+  for(var _mm=0;_mm<12;_mm++)cobrosMes(_mm,y).forEach(function(c){
+    var s=c.s,desc=s.items.map(function(it){return fmtN(rq(it.qty*c.frac))+'x '+it.name+(it.presentacion?' · '+it.presentacion:'');}).join('; ');
+    wsIngAnual.push([sucNombre(sucDe(s)),c.fecha,s.date,desc,c.monto,r2(sinIvaR(c.monto,s.ivaRate)),r2((s.cost||0)*c.frac),s.pm,s.facturada?'Sí':'No',estatusCobro(s)]);
+  });
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(wsIngAnual),'Detalle Ingresos del Año');
   XLSX.utils.book_append_sheet(wb,mkSheet(_hojaSucHistorial(y),[8,12,18,18,18,18,18,18],[2,3,4,5,6,7]),'Ingresos por sucursal');
 
@@ -3835,7 +3836,7 @@ function fiscalMesBase(m,y){
   var gfReal=(gfTot-gfFactTot)+sinIva(gfFactTot);
   var utilAntes=r2(ingresos-costoReal-gvReal-gfReal);
   var utilDesp=r2(utilAntes-isr);
-  return {m:m,y:y,ym:ym,activo:activo,nCobros:cob.length,cobradoTotal:r2(T),
+  return {m:m,y:y,ym:ym,activo:activo,nCobros:Object.keys(cob.reduce(function(a,c){a[c.s.id]=1;return a;},{})).length,cobradoTotal:r2(T),
     ingresos:ingresos,base:ingresos,tasa:tasa,tasaAuto:tasaAuto,tasaSug:tasaSug,isr:isr,isrBruto:isrBruto,retISR:retISR,
     ivaTras:ivaTras,ivaCosto:ivaCosto,costoDed:costoDed,gastosDed:gastosDed,ratioFact:ratioF,gastosSinFact:gastosSinFact,comprasFact:cFact,comprasSin:cSin,nComprasMes:cmM.length,modoCompras:modoCompras,ivaGV:ivaGV,ivaGF:ivaGF,ivaAcred:ivaAcred,ivaNeto:ivaNeto,ivaPagar:ivaPagar,totalSAT:totalSAT,
     costoTot:costoTot,costoReal:r2(costoReal),gvTot:gvTot,gfTot:gfTot,gvSinN:gvSinN,gfSinN:gfSinN,
@@ -4538,7 +4539,7 @@ function mesesConDatos(){
 }
 var HDR_MADRE=['Año','Mes','Ingresos cobrados (sin IVA)','Base gravable ISR','Tasa RESICO %','ISR del mes','IVA trasladado cobrado','IVA acreditable pagado','IVA a pagar','IVA saldo a favor','Total pagado al SAT','Costo de ventas (con IVA)','Gastos variables','Gastos fijos','Utilidad antes de ISR','Utilidad real','# ventas cobradas','Compras con factura','Compras sin factura'];
 function filaMadre(f){
-  return [f.y,MONTHS[f.m],f.ingresos,f.base,f.tasa,f.isr,f.ivaTras,f.ivaAcred,f.ivaPagar,f.ivaNeto<0?-f.ivaNeto:0,f.totalSAT,r2(f.costoTot),r2(f.gvTot),r2(f.gfTot),f.utilAntes,f.utilDesp,f.nCobros,f.comprasFact,f.comprasSin];
+  return [f.y,MONTHS[f.m],f.ingresos,f.base,f.tasa,f.isr,f.ivaTras,f.ivaAcred,f.ivaPagar,f.ivaSaldoFavor||0,f.totalSAT,r2(f.costoTot),r2(f.gvTot),r2(f.gfTot),f.utilAntes,f.utilDesp,f.nCobros,f.comprasFact,f.comprasSin];
 }
 function mkSheet(aoa,widths,moneyCols){
   var ws=XLSX.utils.aoa_to_sheet(aoa);
@@ -4675,7 +4676,7 @@ function cierreWB(m,y){
   // Pendientes
   var D=[['PENDIENTES (foto de hoy)','','','','',''],['Tipo','Quién / acreedor','Concepto','Monto o saldo','Vencimiento / pago mensual','Estatus']];
   S.cxcp.forEach(function(c){D.push([c.tipo==='Cobrar'?'Por cobrar':'Por pagar',c.quien,c.concepto||'',r2(c.monto),c.fecha||'',c.pagado?'Liquidado':'Pendiente']);});
-  S.sales.filter(function(x){return x.pm==='fiado'&&!x.cobroFecha;}).forEach(function(x){D.push(['Venta fiada',(x.cliente||'(sin nombre)'),x.items.map(function(it){return it.qty+'x '+it.name+(it.presentacion?' · '+it.presentacion:'');}).join(', '),r2(x.total),x.date,'Sin cobrar']);});
+  S.sales.filter(function(x){return x.pm==='fiado'&&fiadoSaldo(x)>0;}).forEach(function(x){D.push(['Venta fiada',(x.cliente||'(sin nombre)'),x.items.map(function(it){return it.qty+'x '+it.name+(it.presentacion?' · '+it.presentacion:'');}).join(', '),fiadoSaldo(x),x.date,'Saldo por cobrar']);});
   S.deudas.forEach(function(d){D.push(['Deuda',d.acreedor,d.concepto||'',r2(d.saldo),r2(d.pagoMensual)+' / mes','Vigente']);});
   XLSX.utils.book_append_sheet(wb,mkSheet(D,[16,28,28,16,24,14],[3]),'Pendientes');
 
@@ -4798,7 +4799,14 @@ function ensureSucursales(){
   else if(pr.length>1){pr.slice(1).forEach(function(x){x.principal=false;});ch=true;}
   return ch;
 }
+var _conteoGuardado=null;
+function guardarConteoAbierto(){
+  var box=ge('cierreMiLocalBox');
+  if(box&&box.innerHTML){var vals={};box.querySelectorAll('input[data-pid]').forEach(function(i){vals[i.getAttribute('data-pid')]=i.value;});_conteoGuardado={html:box.innerHTML,vals:vals};}
+  else _conteoGuardado=null;
+}
 function renderPosSuc(){
+  guardarConteoAbierto();
   var box=ge('posSucBox');if(!box)return;
   var act=S.sucursales.filter(function(x){return x.activa!==false;});
   box.style.display='block';
@@ -4813,6 +4821,7 @@ function renderPosSuc(){
     :'<div style="font-size:11px;color:#06d6a0">🟢 Ventas abiertas en '+escHtml(_sx.nombre)+(_sx.abiertoPor?' · abrió '+escHtml(_sx.abiertoPor)+' '+escHtml(_sx.abiertoHora||''):'')+'</div>';
   if(_est)_est.innerHTML+=fiadosLocalHtml();
   if(_est)_est.innerHTML+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn bs bsm" type="button" onclick="corteLocalHoy()">🧾 Corte de hoy</button>'+(_sx.abierto!==false?'<button class="btn bw bsm" type="button" onclick="cerrarMiLocal()">🌙 Cerrar ventas con conteo</button>':'')+'</div><div id="cierreMiLocalBox"></div>';
+  if(_conteoGuardado){var _cb=ge('cierreMiLocalBox');if(_cb){_cb.innerHTML=_conteoGuardado.html;Object.keys(_conteoGuardado.vals).forEach(function(pid){var i=_cb.querySelector('[data-pid="'+pid+'"]');if(i)i.value=_conteoGuardado.vals[pid];});}}
 }
 function vendidoHoySuc(sucId){
   var map={},tot=0,ef=0,tj=0,fi=0,n=0,abonosHoy=0;
@@ -4874,7 +4883,7 @@ function cierreLocal(){
   document.querySelectorAll('.ctl-conteo').forEach(function(inp){
     if(inp.value==='')return;
     var p=S.products.find(function(x){return x.id===inp.getAttribute('data-pid');});if(!p)return;
-    var fisico=rq(parseFloat(inp.value)||0),esperado=stockEn(p,sucId),dif=rq(fisico-esperado);
+    var fisico=rq(Math.max(0,parseFloat(inp.value)||0)),esperado=stockEn(p,sucId),dif=rq(fisico-esperado);
     contados++;
     if(dif!==0){
       diferencias.push({pid:p.id,nombre:nombreProd(p),esperado:esperado,fisico:fisico,dif:dif});
@@ -4931,7 +4940,8 @@ function togglePanelLocal(id){_panelLocal=_panelLocal===id?null:id;renderSucList
 function encargadoDe(sucId){return (S.empleados||[]).find(function(e){return e.activo!==false&&e.sucId===sucId;});}
 function abrirVentasLocal(id){
   var x=sucById(id);if(!x)return;
-  if(_modoEmpleado&&(!_empActual||_empActual.sucId!==id)){toast('⛔ No estás autorizado en este local','#f43f5e');return;}
+  if(_modoEmpleado&&_empActual&&_empActual.sucId!==id){toast('⛔ No estás autorizado en este local','#f43f5e');return;}
+  if(_modoEmpleado&&!_empActual&&id!==sucPrincipal().id){toast('⛔ No estás autorizado en este local','#f43f5e');return;}
   x.abierto=true;x.abiertoPor=quienSoy();x.abiertoHora=new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
   auditLog('Apertura de ventas '+x.nombre,'Abrió '+quienSoy(),null);
   persist();renderSucList();renderPosSuc();
@@ -4947,7 +4957,7 @@ function ajustarInventarioLocal(sucId,pid,signo){
   p.stockSuc[sucId]=despues;p.stock=rq(Math.max(0,(p.stock||0)+dif));
   movLog(p,dif>0?'entrada':'salida',dif,null,(dif>0?'Ingreso a ':'Salida de ')+sucNombre(sucId));
   auditLog('Inventario '+sucNombre(sucId)+': '+nombreProd(p),'De '+fmtN(antes)+' a '+fmtN(despues)+' '+p.unit,r2(dif*(p.buyPrice||0)));
-  persist();renderSucList();renderInv();renderPOS();
+  syncLotes(p);persist();renderSucList();renderInv();renderPOS();
   toast('📦 '+nombreProd(p)+' en '+sucNombre(sucId)+': ahora '+fmtN(despues)+' '+p.unit,'#06d6a0');
 }
 function cobrarFiadoLocal(id){
@@ -4976,7 +4986,7 @@ function fiadosLocalHtml(){
   }).join('')+'</div>';
 }
 function cerrarConteoLocal(){
-  var box=ge('cierreMiLocalBox');if(box)box.innerHTML='';
+  _conteoGuardado=null;var box=ge('cierreMiLocalBox');if(box)box.innerHTML='';
 }
 function cerrarMiLocal(){
   var sucId=sucVentaActual().id,box=ge('cierreMiLocalBox');if(!box)return;
@@ -4990,10 +5000,11 @@ function cerrarVentasLocal(sucId){
   if(_modoEmpleado&&sucId!==sucVentaActual().id){toast('⛔ Solo puedes cerrar tu local','#f43f5e');return;}
   var x=sucById(sucId);if(!x)return;
   var v=vendidoHoySuc(sucId),diferencias=[],contados=0;
-  document.querySelectorAll('.cierre-inp-'+sucId).forEach(function(inp){
+  var _scope=(ge('cierreMiLocalBox')&&ge('cierreMiLocalBox').querySelector('.cierre-inp-'+sucId))?ge('cierreMiLocalBox'):document;
+  _scope.querySelectorAll('.cierre-inp-'+sucId).forEach(function(inp){
     if(inp.value==='')return;
     var p=S.products.find(function(z){return z.id===inp.getAttribute('data-pid');});if(!p)return;
-    var fisico=rq(parseFloat(inp.value)||0),esperado=stockEn(p,sucId),dif=rq(fisico-esperado);
+    var fisico=rq(Math.max(0,parseFloat(inp.value)||0)),esperado=stockEn(p,sucId),dif=rq(fisico-esperado);
     contados++;
     if(dif!==0){
       diferencias.push({pid:p.id,nombre:nombreProd(p),esperado:esperado,fisico:fisico,dif:dif});
@@ -5005,6 +5016,7 @@ function cerrarVentasLocal(sucId){
   S.cierresLocal=S.cierresLocal||[];
   S.cierresLocal.push({id:uid(),fecha:today(),hora:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'}),sucId:sucId,vendido:v.tot,ventas:v.n,efectivo:v.ef,tarjeta:v.tj,fiado:v.fi,diferencias:diferencias,quien:quienSoy()});
   x.abierto=false;x.abiertoPor=null;
+  S.products.forEach(function(p){syncLotes(p);});
   auditLog('Cierre de ventas '+x.nombre,v.n+' venta(s) por '+fmt(v.tot)+' · '+(diferencias.length?diferencias.length+' diferencia(s)':'sin diferencias'),v.tot);
   persist();renderSucList();renderPosSuc();renderInv();renderDash();
   toast('🌙 Ventas cerradas en '+x.nombre+': vendió '+fmt(v.tot)+' hoy'+(diferencias.length?' · '+diferencias.length+' diferencia(s) en su historial':' · todo cuadró ✓'),'#06d6a0');
@@ -5858,8 +5870,11 @@ function conectarDriveDesdeAcceso(){
   drvInit();
   if(GD.tok){drvLoad();}else drvConectar();
 }
+var _drvIntentos=0;
 function drvConectar(){
-  if(!GD.ready){toast('Cargando Google API...','#f97316');setTimeout(drvConectar,1200);return;}
+  if(!GD.ready){_drvIntentos++;if(_drvIntentos>8){_drvIntentos=0;pintarLoginDrive('🔴 No se pudo conectar a Drive: revisa tu internet','#fb7185');toast('No se pudo cargar Google: revisa tu conexión','#f43f5e');return;}toast('Cargando Google API...','#f97316');setTimeout(drvConectar,1200);return;}
+  _drvIntentos=0;
+  setTimeout(function(){if(!GD.tok)pintarLoginDrive();},45000);
   try{GD.reqPending=true;setTimeout(function(){GD.reqPending=false;},30000);GD.tc.requestAccessToken({prompt:''});}catch(e){GD.reqPending=false;toast('Error al conectar','#f43f5e');}
 }
 // Cada 20 s: renueva la sesión antes de que caduque y reintenta subir lo pendiente
@@ -6141,4 +6156,3 @@ window.addEventListener('load',function(){pintarNet();setInterval(pintarNet,5000
 
 </body>
 </html>
-
