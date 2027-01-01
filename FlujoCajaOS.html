@@ -292,7 +292,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
 @media(max-width:640px){body{font-size:15px}.btn{min-height:44px}}
 .ct{letter-spacing:.3px}
 </style>
-<style>#toast{font-size:12px!important;padding:8px 14px!important;border-radius:20px!important;max-width:86vw!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}</style><style>.pgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:7px!important}.pgi{padding:9px!important;border-radius:13px!important}.pgi .pn{font-size:12px!important}.pgi .pp{font-size:13px!important}@media(min-width:900px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important}}</style><style>#posSucBox{padding:6px!important;font-size:11px!important}.pgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:6px!important}.pgi{padding:7px!important}.pgi .pn{font-size:11px!important;line-height:1.15!important}.pgi .pp{font-size:12px!important}</style><style>#posSucBox{opacity:.75}#posSucBox .btn{padding:5px 9px!important;font-size:11px!important;min-height:32px!important}#posSucBox select{padding:7px!important;font-size:13px!important}</style></head>
+<style>#toast{font-size:12px!important;padding:8px 14px!important;border-radius:20px!important;max-width:86vw!important;box-shadow:0 4px 14px rgba(0,0,0,.35)!important}</style><style>.pgrid{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))!important;gap:7px!important}.pgi{padding:9px!important;border-radius:13px!important}.pgi .pn{font-size:12px!important}.pgi .pp{font-size:13px!important}@media(min-width:900px){.pgrid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr))!important}}</style><style>#posSucBox{padding:6px!important;font-size:11px!important}.pgrid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:6px!important}.pgi{padding:7px!important}.pgi .pn{font-size:11px!important;line-height:1.15!important}.pgi .pp{font-size:12px!important}</style><style>#posSucBox{opacity:.75}#posSucBox .btn{padding:5px 9px!important;font-size:11px!important;min-height:32px!important}#posSucBox select{padding:7px!important;font-size:13px!important}</style><style>.lr{flex-wrap:wrap!important;gap:8px!important;padding:12px!important}.lrname{font-size:14px!important}.lrsub{line-height:1.5!important;margin-top:3px!important}</style><style>#bodegaList .lr{display:block!important}#bodegaList .lrname{font-size:15px!important}#bodegaList .lrsub{font-size:12px!important}</style><style>.modal,.sheet,.drawer{max-width:100vw!important;overflow-x:hidden!important}.help,.note{word-break:normal!important;white-space:normal!important}input,select,textarea{max-width:100%!important}</style></head>
 <body>
 <div id="toast"></div>
 
@@ -302,7 +302,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div class="llogo">🏪</div>
     <div class="ltitle">InventOS Pro</div>
     <div class="lsub">Inventario · Punto de Venta · Finanzas del negocio</div>
-    <input class="li" type="password" id="lpass" placeholder="Contraseña de usuario o PIN de empleado"/>
+    <input class="li" type="password" id="lpass" placeholder="Contraseña de usuario"/>
     <button class="lbtn" onclick="doLogin()">Acceder →</button>
     <div style="display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;font-size:11px">
       <span id="loginDriveEstado" style="color:var(--soft)">⚪ Drive sin conectar</span>
@@ -324,8 +324,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
     <div style="display:flex;gap:8px;align-items:center"><img id="pFotoPrev" alt="" style="width:52px;height:52px;object-fit:cover;border-radius:10px;display:none"/>
     <input class="fi" id="pFotoFile" type="file" accept="image/*" capture="environment" onchange="cargarFotoProd(this)" style="flex:1;padding:8px"/></div>
     <input type="hidden" id="pFoto"/></div>
-    <div class="fg"><label class="fl">Código SKU / código de barras</label><div style="display:flex;gap:6px"><input class="fi" id="pCode" style="flex:1" placeholder="CL-001 o escanea el código"/><button class="btn bs" type="button" onclick="escanearCodigo('pCode')" title="Escanear código de barras con la cámara">📷</button></div></div>
   </div>
+  <div class="fg"><label class="fl">Código SKU / código de barras</label><div style="display:flex;gap:6px"><input class="fi" id="pCode" style="flex:1;min-width:0" placeholder="CL-001 o escanea el código"/><button class="btn bs" type="button" onclick="escanearCodigo('pCode')" title="Escanear código de barras con la cámara">📷</button></div>
+  <div class="al ali" style="font-size:11px;margin-top:6px;line-height:1.5">📷 Cámara: cuando pida permiso toca «Permitir». Si lo bloqueaste: Chrome → tres puntitos → Ajustes → Ajustes de sitios → Cámara → permitir este sitio. La cámara solo entra desde el enlace de GitHub (https), no desde el archivo descargado.</div></div>
   <div class="fg"><label class="fl">Nombre *</label><input class="fi" id="pName" placeholder="Cloro industrial 1L"/></div>
   <div class="fr">
     <div class="fg"><label class="fl">Categoría</label>
@@ -345,10 +346,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   </div>
   <div class="fr">
     <div class="fg"><label class="fl">Tipo de producto</label>
-      <select class="fs" id="pTipo"><option value="pieza">Por pieza (cepillo, escoba, mechudo)</option><option value="granel">Líquido a granel / recarga (fabuloso, pino)</option><option value="linea">De línea original envasado (Suavitel, fábrica)</option></select></div>
+      <select class="fs" id="pTipo" onchange="leyendaTipo()"><option value="pieza">Por pieza (cepillo, escoba, mechudo)</option><option value="granel">Líquido a granel / recarga (fabuloso, pino)</option><option value="linea">De línea original envasado (Suavitel, fábrica)</option></select></div>
     <div class="fg"><label class="fl">Presentación / contenido</label><input class="fi" id="pPres" placeholder="900 ml, 1 L, 1.5 L, 2 L…"/></div>
   </div>
-  <div class="al ali" style="font-size:11px;margin-bottom:8px">🏭 El producto de línea se vende <b>por pieza</b>, pero cada presentación es un producto distinto: Fabuloso 900 ml, Fabuloso 1 L y Fabuloso 2 L llevan su propio precio, costo e inventario. Escribe aquí el contenido de la pieza.</div>
+  <div class="al ali" id="pTipoLeyenda" style="font-size:11px;margin-bottom:8px">🏭 El producto de línea se vende <b>por pieza</b>, pero cada presentación es un producto distinto: Fabuloso 900 ml, Fabuloso 1 L y Fabuloso 2 L llevan su propio precio, costo e inventario. Escribe aquí el contenido de la pieza.</div>
   <div class="fg"><label class="fl">Stock actual *</label><input class="fi" id="pStock" type="number" step="any" min="0" placeholder="0"/></div>
   <div class="fg"><label class="fl">Si aumentas la existencia aquí, ¿qué fue?</label><select class="fs" id="pCompra"><option value="ini">Inventario inicial / ajuste (no es compra)</option><option value="con">Compra CON factura</option><option value="sin">Compra SIN factura</option></select></div>
   <div class="fr">
@@ -813,7 +814,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid 
   <div class="pg" id="pg-pos">
     <div class="sh"><div class="st">🛒 Punto de Venta</div><button class="btn bs bsm" id="undoSaleBtn" style="display:none" onclick="undoLastSale()">↩ Deshacer última venta</button></div>
     <button class="btn bs bsm" type="button" style="opacity:.65;font-size:11px;padding:4px 10px;min-height:30px" onclick="var b=ge('posSucBox');b.style.display=b.style.display==='none'?'block':'none'">⚙️ Local · corte · cierre</button><div class="fg" id="posSucBox" style="display:none"><label class="fl">📍 Registrar esta venta en</label><select class="fs" id="posSuc" onchange="S.posSuc=this.value;renderPosSuc()"></select><div id="posSucNote" style="font-size:10px;color:var(--soft);margin-top:4px"></div><div id="posSucEstado" style="margin-top:6px"></div><div id="corteLocalBox" style="font-size:12px;margin-top:6px"></div></div>
-    <div class="pos-searchbar" id="posSearchBar"><div style="display:flex;gap:6px"><input class="fi" id="posQ" style="flex:1" autocomplete="off" placeholder="🔍 Nombre, presentación, código, granel o línea…" oninput="renderPOS()" onkeydown="if(event.key==='Enter'){event.preventDefault();posEnter();}"/><button class="btn bs" id="posQClear" type="button" style="display:none" onclick="limpiarBusquedaPOS()" title="Limpiar búsqueda">✕</button><button class="btn bs" type="button" onclick="escanearCodigo()" title="Escanear código de barras con la cámara">📷</button></div><div class="pos-qinfo" id="posQInfo"></div><div id="posRespaldoInfo" onclick="verPendientesDrive()" title="Toca para ver qué ventas están en Drive y cuáles siguen en este dispositivo" style="cursor:pointer;font-size:12px;font-weight:700;margin-top:6px;padding:8px 10px;border-radius:9px;background:var(--c2);border:1px solid var(--b)"></div><div id="posEspacioInfo" style="margin-top:6px"></div></div>
+    <div class="pos-searchbar" id="posSearchBar"><div style="display:flex;gap:6px"><input class="fi" id="posQ" style="flex:1" autocomplete="off" placeholder="🔍 Nombre, presentación, código, granel o línea…" oninput="renderPOS()" onkeydown="if(event.key==='Enter'){event.preventDefault();posEnter();}"/><button class="btn bs" id="posQClear" type="button" style="display:none" onclick="limpiarBusquedaPOS()" title="Limpiar búsqueda">✕</button><button class="btn bs" type="button" onclick="escanearCodigo()" title="Escanear código de barras con la cámara">📷</button></div><div style="font-size:11px;color:var(--soft);line-height:1.45;margin-top:5px">📷 Cámara: cuando pida permiso toca «Permitir». Si lo bloqueaste: Chrome → tres puntitos → Ajustes → Ajustes de sitios → Cámara → permitir este sitio.</div><div class="pos-qinfo" id="posQInfo"></div><div id="posRespaldoInfo" onclick="verPendientesDrive()" title="Toca para ver qué ventas están en Drive y cuáles siguen en este dispositivo" style="cursor:pointer;font-size:12px;font-weight:700;margin-top:6px;padding:8px 10px;border-radius:9px;background:var(--c2);border:1px solid var(--b)"></div><div id="posEspacioInfo" style="margin-top:6px"></div></div>
     <div id="posGrid"></div>
     <div id="posSheetBack" onclick="cerrarCobroPOS()"></div>
     <div id="posCartArea" style="display:none">
@@ -2019,8 +2020,8 @@ function renderBodega(){
       +'<div class="card" style="margin-top:10px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">🏷️ Lotes y caducidades</div>'+(lotes||'<div style="font-size:12px;color:var(--soft)">Sin lotes todavía: al ingresar mercancía se crea su lote.</div>')+'</div>';
   }
   el.innerHTML=alertaCostosHtml()+ (S.products.slice().sort(function(a,b){return (a.name||'').localeCompare(b.name||'');}).map(function(p){
-    return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">'+escHtml(nombreProd(p))+'</div><div class="lrsub">En bodega: <b>'+fmtN(stockEn(p,sucBodega().id))+'</b> '+escHtml(p.unit)+' · costo '+fmt(p.buyPrice||0)+' · precio '+fmt(p.sellPrice||0)+'</div></div>'
-      +'<div style="display:flex;gap:4px"><button class="btn bi bxs" title="Editar producto" onclick="openProd(\''+p.id+'\')">✏️</button>'
+    return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">'+escHtml(nombreProd(p))+'</div><div class="lrsub">En bodega: <b>'+fmtN(stockEn(p,sucBodega().id))+'</b> '+escHtml(p.unit)+' · costo '+fmt(p.buyPrice||0)+' · precio '+fmt(p.sellPrice||0)+' · margen '+fmt(r2((p.sellPrice||0)-(p.buyPrice||0)))+' · mínimo '+fmtN(p.minStock||0)+'</div></div>'
+      +'<div style="display:flex;gap:4px"><button class="btn bi bxs" title="Editar producto" onclick="openProd(\''+p.id+'\')">✏️ Editar</button><button class="btn bd bxs" title="Eliminar producto" onclick="cDel(\'prod\',\''+p.id+'\')">🗑️ Eliminar</button>'
       +'<button class="btn bp bxs" title="Enviar a inventario" onclick="showPg(\'pg-i\');S.invBodegaQ=\''+escHtml(p.name)+'\';renderInvSelector()">📦 Enviar</button>'
       +'<button class="btn bw bxs" title="Mandar a merma" onclick="mermaDesdeBodega(\''+p.id+'\')">🗑️ Merma</button></div></div>';
   }).join('')||'<div class="empty"><div class="ei">🏭</div><div class="et">Bodega vacía: registra tu primer producto</div></div>');
@@ -2192,7 +2193,7 @@ function openProd(id){if(_modoEmpleado){toast('👤 Modo empleado: inventario so
   }
   calcPriceCalc();
   calcBreakdown();
-  showM('mProd');
+  showM('mProd');try{leyendaTipo();}catch(e){}
 }
 function saveProd(){if(_modoEmpleado){toast('👤 Modo empleado: inventario solo para ver','#f97316');return;}
   var name=getV('pName').trim();if(!name){toast('Nombre requerido','#f43f5e');return;}
@@ -2429,9 +2430,10 @@ function posMenos(pid){
   renderCart();renderPOS();
 }
 var _scanStream=null;
+function leyendaTipo(){var t=getV('pTipo'),e=ge('pTipoLeyenda');if(!e)return;e.innerHTML=t==='granel'?'🧴 <b>Líquido a granel:</b> se vende por litro, el cliente trae su envase y se descuenta en litros.':t==='linea'?'🏭 El producto de línea se vende <b>por pieza</b>, pero cada presentación es un producto distinto: Fabuloso 900 ml, Fabuloso 1 L y Fabuloso 2 L llevan su propio precio, costo e inventario. Escribe aquí el contenido de la pieza.':'📦 <b>Por pieza:</b> cepillo, escoba, mechudo. Se vende y se descuenta por pieza.';}
 function escanearCodigo(destino){
   if(!('BarcodeDetector' in window)||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){
-    toast('📷 Tu navegador no trae lector de códigos: escribe el código y toca Enter','#f97316');return;
+    toast(window.isSecureContext?'📷 Este navegador no trae lector de códigos: ábrelo en Chrome y escribe el código si no entra':'📷 La cámara solo entra desde el enlace de GitHub (https), no desde el archivo descargado','#f97316');return;
   }
   navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
     _scanStream=stream;
@@ -2447,7 +2449,7 @@ function escanearCodigo(destino){
         }
       }).catch(function(){});
     },350);
-  }).catch(function(){toast('📷 No se pudo abrir la cámara: revisa el permiso','#f43f5e');});
+  }).catch(function(){toast('📷 No se pudo abrir la cámara: toca Permitir; si lo bloqueaste, Chrome → Ajustes → Ajustes de sitios → Cámara → Permitir','#f43f5e');});
 }
 function cerrarScan(){
   if(_scanStream){_scanStream.getTracks().forEach(function(t){t.stop();});_scanStream=null;}
@@ -4393,15 +4395,15 @@ function renderAprende(){
   h+=leccion('7','📈 Si la tendencia sigue: tus pérdidas o ganancias reales',cuerpo7,
     'Tu utilidad es negativa $2,000 al mes. ¿Cuánto perderías en un año si no cambias nada?',
     '$24,000 de capital en 12 meses. Por eso la proyección sirve: ver la pérdida completa hoy te deja corregir con un ajuste chico este mes.');
-  h+=leccion('8','📘 Guía de operación: empleados, SAT, banco y carpetas',
-    '<b>👤 Tu empleado:</b> lo creas en Ajustes → Empleados por local con su código personal; solo un encargado autorizado por local. Mete su código al abrir la app y entra solo a su local: abre las ventas, vende, cancela, da ticket y factura, ve su inventario sin modificarlo y hace su corte. No ve finanzas, ajustes, costos ni otros locales; al abrir el enlace en su celular primero conecta Drive para descargar productos, inventario y su código, después entra con su PIN, y cada venta queda firmada con su nombre. Si deja de trabajar, lo desactivas y su código deja de entrar.<br>'
-    +'<b>📱 Compartir la app:</b> cada local abre el mismo enlace de la app y lo guarda en su pantalla de inicio. Tú conectas Drive una sola vez en cada dispositivo con tu cuenta; si la sesión caduca, tu encargado puede reconectar el respaldo desde su sesión tocando ☁️ Drive, sin tu contraseña. A tu encargado solo le das su código, nunca tu contraseña de usuario ni la de Google. Todo fluye a tu mismo respaldo y tú ves todos tus locales.<br>'
-    +'<b>📥 Archivo madre:</b> el Excel de la app trae cada venta con ID único, folio, fecha, hora, sucursal, productos con tipo, IVA, costo, ganancia, pago, factura y fiado, más compras, movimientos, historial firmado e inventario. Guarda 5 años: Excel de cierre de cada mes, archivo madre, XML y PDF de facturas, comprobantes de pago y estados de cuenta, organizado por año y mes en Drive.<br>'
-    +'<b>🏛️ SAT con varios locales:</b> eres una sola persona en RESICO con un solo RFC: declaras sumando lo cobrado en todos los locales y el límite de $3,500,000 también es sumando todos. Al abrir un local avisa al SAT registrando la sucursal con su domicilio; la factura global se emite por sucursal con su código postal. Cada mes: descarga tu Excel, pégalo en el madre sin duplicar, declara en el portal, paga desde la cuenta del negocio y verifica aquí hasta ver «✅ Todo cuadra».<br>'
-    +'<b>🏦 Tus cuentas:</b> nunca mezcles negocio y personal. Cuenta del negocio para todo Ramirez - Selecto (terminales de cada local y depósitos de efectivo entran ahí; proveedores, renta, sueldos e impuestos salen de ahí), cuenta personal separada para tus gastos personales, y cuenta de ahorro aparte donde mueves una cantidad fija cada semana. Asígnate un sueldo fijo como usuario del negocio a tu cuenta personal.<br>'
-    +'<b>📁 Carpetas físicas:</b> 1) SAT por año con separador por mes: declaración, acuse, comprobante de pago, facturas globales e individuales, facturas de compras y tu verificación de cierre; al frente tu constancia fiscal y avisos de sucursal. 2) Un folder por local: corte diario firmado, conteo de cierre firmado, tickets cancelados, contrato y recibos de renta, permisos y recibos de sueldo firmados. 3) Personal y banco: estados de cuenta y contratos. Regla: si lleva firma se imprime, si se pagó al SAT o al banco se imprime, todo lo demás vive digital.',
-    'Abres tu tercer local. ¿Declaras tres veces al SAT, una por local?',
-    'No: declaras una sola vez sumando lo cobrado en los tres locales, porque eres una sola persona en RESICO. Solo avisas al SAT la nueva sucursal y emites su factura global con su código postal.');
+  h+=leccion('8','📘 Guía de operación: bodega, locales y empleado',
+    '<b>🏭 Bodega primero:</b> todo producto ingresa primero a bodega con costo, cantidad, tipo, QR y lote; de ahí se coloca en el inventario de cualquier local y se descuenta realmente. En inventario no se ingresa producto que no esté en bodega.<br>'
+    +'<b>👤 Empleado:</b> solo en el local principal, en el equipo de cómputo del local, no en su teléfono. Entra con su PIN, ve solo su inventario, punto de venta e historial de ventas, y cada venta queda firmada con su nombre. No ve finanzas, bodega, costos ni otros locales.<br>'
+    +'<b>🏬 Locales secundarios:</b> cada uno tendrá su Aplicación de ventas de local aparte, con correo distinto. Tú sustraes su información y personalmente ingresas en la principal qué se vendió, quién y qué día, con su fondo de cambio, corte de caja, depósito y regreso de mercancía a bodega o merma.<br>'
+    +'<b>🏛️ SAT:</b> tarea primordial, cierre mensual fiel: ingresas en la app las cantidades del portal y el mes se marca cerrado positivo solo si cuadra. Nunca e.firma ni CSD en la app; tú declaras con tu mano.<br>'
+    +'<b>📲 Cashew:</b> tus finanzas personales van en Cashew; en Finanzas, «Datos para Cashew» te dice qué meter, en qué cuenta y categoría, y marcas «ya lo ingresé».<br>'
+    +'<b>🏦 Cuentas:</b> negocio y personal separados; tomas ganancias ya con impuestos pagados, no sueldo de ti mismo.',
+    'Abres un local secundario. ¿Su empleado entra a tu aplicación principal?',
+    'No. Solo el empleado del local principal entra, en el equipo del local. El secundario usa su Aplicación de ventas de local con correo distinto y tú ingresas su información en la principal.');
   box.innerHTML=h;
 }
 function copiarFallback(t){
@@ -5160,6 +5162,10 @@ function renderPosSuc(){
     :'<div style="font-size:11px;color:#06d6a0">🟢 Ventas abiertas en '+escHtml(_sx.nombre)+(_sx.abiertoPor?' · abrió '+escHtml(_sx.abiertoPor)+' '+escHtml(_sx.abiertoHora||''):'')+'</div>';
   if(_est&&!_modoEmpleado)_est.innerHTML+='<div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">'+(_otra?'<button class="btn bs bsm" type="button" onclick="desconectarSesionPOS(\''+_sx.id+'\')">🔌 Tomar el punto de venta</button>':'<button class="btn bs bsm" type="button" onclick="devolverSesionPOS(\''+_sx.id+'\')">✅ Devolver el punto de venta</button>')+'</div>';
   if(_est)_est.innerHTML+=fiadosLocalHtml();
+  if(_est){var _hv=S.sales.filter(function(v){return sucDe(v)===cur&&v.date===today();}).slice().sort(cmpVenta).reverse().slice(0,20);
+    _est.innerHTML+='<div style="margin-top:8px"><button class="btn bs bsm" type="button" onclick="var b=ge(\'histLocalBox\');b.style.display=b.style.display===\'none\'?\'block\':\'none\'">🧾 Ventas del día</button><div id="histLocalBox" style="display:none;margin-top:6px">'
+    +(_hv.length?_hv.map(function(v){return '<div class="lr"><div style="flex:1;min-width:0"><div class="lrname">Folio '+escHtml(v.folio||'')+' · '+fmt(v.total)+'</div><div class="lrsub">'+fmtD(v.date)+' '+(v.hora||'')+' · '+escHtml(v.quien||'')+'</div></div><button class="btn bp bxs" onclick="showTicket(\''+v.id+'\')">🧾 Ticket</button></div>';}).join(''):'<div style="font-size:12px;color:var(--soft)">Sin ventas hoy en este local.</div>')
+    +'</div></div>';}
   if(_est)_est.innerHTML+='<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button class="btn bs bsm" type="button" onclick="corteLocalHoy()">🧾 Corte de hoy</button>'+(_sx.abierto!==false?'<button class="btn bw bsm" type="button" onclick="cerrarMiLocal()">🌙 Cerrar ventas con conteo</button>':'')+'</div><div id="cierreMiLocalBox"></div>';
   if(_conteoGuardado){var _cb=ge('cierreMiLocalBox');if(_cb){_cb.innerHTML=_conteoGuardado.html;Object.keys(_conteoGuardado.vals).forEach(function(pid){var i=_cb.querySelector('[data-pid="'+pid+'"]');if(i)i.value=_conteoGuardado.vals[pid];});}}
 }
@@ -5470,8 +5476,44 @@ function renderResumenLocales(){
   el.innerHTML='<div class="al ali" style="font-size:12px;line-height:1.7">🏬 <b>Resumen de tus locales</b><br>'
     +'🏠 Local principal: <b>'+escHtml(sucPrincipal().nombre)+'</b> · 🏬 locales adicionales activos: <b>'+brazos.length+'</b> · 🟢 locales abiertos ahora: <b>'+abiertos+' de '+S.sucursales.filter(function(x){return x.activa!==false;}).length+'</b><br>'
     +'🧾 Vendido hoy entre todos: <b>'+fmt(totHoy)+'</b>'+(mejor&&mejor.v.tot>0?' · el local que más vendió hoy: <b>'+escHtml(mejor.x.nombre)+'</b> ('+fmt(mejor.v.tot)+')':'')
-    +graficaLocalesHtml()+analisisFinHtml()
+    +'<div class="card" style="margin-top:10px"><div style="font-size:12px;font-weight:700;margin-bottom:6px">📥 Pasar a Cashew (solo retiros y reintegros nuevos)</div><div style="display:flex;gap:6px;flex-wrap:wrap"><select class="fi" id="cashewPeriodo" style="flex:1;min-width:140px;padding:8px"><option value="hoy">Hoy</option><option value="semana">Últimos 7 días</option><option value="mes" selected>Este mes</option><option value="todo">Todo lo pendiente</option></select><button class="btn bp" type="button" onclick="descargarCashew()">📥 Descargar para Cashew</button></div><div style="font-size:11px;opacity:.85;margin-top:6px">Cada retiro o reintegro se descarga una sola vez: al bajar el CSV queda marcado y no vuelve a salir, para que no se duplique en Cashew. Antes de importar, respalda Cashew: una importación no se puede deshacer.</div></div>'+graficaLocalesHtml()+analisisFinHtml()
     +'<br><span style="opacity:.85">Cada local vende y se controla por separado, con su encargado y su historial; toda la información se concentra en el local principal y se registra como una sola empresa para tu cierre y el SAT cada mes. Puedes crear los locales que necesites o retirar uno sin afectar a los demás.</span></div>';
+}
+function descargarCashew(){
+  if(_modoEmpleado){toast('👤 Esa función es solo del usuario','#f97316');return;}
+  var per=(ge('cashewPeriodo')||{}).value||'mes';
+  var hoy=new Date();hoy.setHours(0,0,0,0);
+  var desde=null;
+  if(per==='hoy')desde=hoy;
+  else if(per==='semana'){desde=new Date(hoy);desde.setDate(desde.getDate()-6);}
+  else if(per==='mes')desde=new Date(hoy.getFullYear(),hoy.getMonth(),1);
+  function enPeriodo(r){
+    if(!desde)return true;
+    var f=new Date(String(r.fecha||'')+'T00:00:00');
+    return !isNaN(f)&&f>=desde&&f<=new Date(hoy.getTime()+86399999);
+  }
+  var movs=[];
+  (S.retiros||[]).forEach(function(r){if(enPeriodo(r))movs.push({r:r,monto:r2(r.monto||0),cat:'Retiro ganancias',tit:'Retiro del negocio'});});
+  (S.reintegros||[]).forEach(function(r){if(enPeriodo(r))movs.push({r:r,monto:-r2(r.monto||0),cat:'Reintegro negocio',tit:'Reintegro al negocio'});});
+  var nuevos=movs.filter(function(m){return !m.r.cashewExportado;});
+  var yaDescargados=movs.length-nuevos.length;
+  var lote=nuevos,reDescarga=false;
+  if(!lote.length){
+    if(!movs.length){toast('Sin retiros ni reintegros en ese periodo para Cashew','#f97316');return;}
+    if(!confirm('Esos '+movs.length+' movimiento(s) ya se descargaron para Cashew y están marcados para no duplicarse.\n\n¿Volver a descargarlos de todos modos? Solo hazlo si perdiste el archivo y NO lo importaste en Cashew; si ya lo importaste, se duplicarían.'))return;
+    lote=movs;reDescarga=true;
+  }else if(!confirm('Se descargarán '+lote.length+' movimiento(s) nuevo(s) para Cashew'+(yaDescargados?' ('+yaDescargados+' ya descargado(s) no se repiten)':'')+'.\n\nAl descargar quedan marcados y no volverán a salir. Antes de importar en Cashew, respáldalo: una importación no se puede deshacer. ¿Continuar?'))return;
+  function q(v){return '"'+String(v==null?'':v).replace(/"/g,'""')+'"';}
+  var rows=[['Date','Amount','Category','Title','Note','Account']];
+  lote.slice().sort(function(a,b){return String(a.r.fecha)<String(b.r.fecha)?-1:1;}).forEach(function(m){
+    rows.push([m.r.fecha,m.monto.toFixed(2),m.cat,m.tit,'FlujoCajaOS'+(m.r.hora?' '+m.r.hora:''),'Jarcerias Ventas']);
+  });
+  var csv='\ufeff'+rows.map(function(r){return r.map(q).join(',');}).join('\r\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Cashew-FlujoCajaOS_'+today()+'.csv';a.click();
+  setTimeout(function(){URL.revokeObjectURL(a.href);},4000);
+  if(!reDescarga){var marca=new Date().toISOString();lote.forEach(function(m){m.r.cashewExportado=marca;});persist();}
+  toast('📥 CSV para Cashew descargado: '+lote.length+' movimiento(s)'+(reDescarga?' (re-descarga)':' marcado(s) para no duplicar')+' ✓','#06d6a0');
 }
 function analisisFinHtml(){
   var barra=function(pct,color){return '<div style="height:8px;background:var(--surface2);border-radius:4px;margin:3px 0 7px"><div style="height:8px;width:'+Math.max(2,Math.min(100,pct))+'%;background:'+color+';border-radius:4px"></div></div>';};
@@ -5490,6 +5532,15 @@ function analisisFinHtml(){
   var comp={};(S.compras||[]).forEach(function(c){if(!c.prov)return;comp[c.pid]=comp[c.pid]||{};if(!comp[c.pid][c.prov]||c.costoU<comp[c.pid][c.prov])comp[c.pid][c.prov]=c.costoU;});
   var filas=Object.keys(comp).map(function(pid){var p=S.products.find(function(x){return x.id===pid;});var provs=Object.keys(comp[pid]).sort(function(a,b){return comp[pid][a]-comp[pid][b];});return '<div style="font-size:12px;margin-bottom:5px"><b>'+escHtml(p?nombreProd(p):pid)+'</b>: '+provs.map(function(pr,i){return (i===0?'✅ ':'')+escHtml(pr)+' '+fmt(comp[pid][pr]);}).join(' · ')+'</div>';});
   h+=filas.join('')||'<div style="font-size:12px;color:var(--soft)">Registra compras con proveedor en Bodega y aquí verás quién te da más barato cada producto.</div>';
+  h+='</div><div class="card" style="margin-top:10px"><div class="ct">🔄 Rotación de productos</div>';
+  var hoyMs=Date.now();
+  h+=S.products.map(function(p){
+    var vendido=map[p.id]||0;
+    var ult=null;S.sales.forEach(function(v){(v.items||[]).forEach(function(it){if(it.pid===p.id&&(!ult||v.date>ult))ult=v.date;});});
+    var diasSin=ult?Math.floor((hoyMs-new Date(ult).getTime())/86400000):null;
+    var clase=!ult?'💤 Estancado (sin ventas)':diasSin<=7?'🚀 Sale rápido':diasSin<=30?'➡️ Normal':'💤 Estancado';
+    return '<div style="font-size:12px;margin-bottom:5px"><b>'+escHtml(nombreProd(p))+'</b> · vendido '+fmtN(vendido)+' · existencia '+fmtN(p.stock||0)+' · '+clase+(ult?' · último movimiento '+fmtD(ult)+' (hace '+diasSin+' día(s))':'')+'</div>';
+  }).join('')||'<div style="font-size:12px;color:var(--soft)">Sin productos todavía.</div>';
   return h+'</div>';
 }
 function graficaLocalesHtml(){
