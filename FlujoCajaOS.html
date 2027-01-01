@@ -5877,7 +5877,7 @@ function registrarCompra(p,qty,costoU,factura,prov,lote,fecha,nota,envio){
   S.compras.push(c);return c;
 }
 function openCompra(){if(_modoEmpleado){toast('👤 Modo empleado: inventario solo para ver','#f97316');return;}
-  if(!S.products.length){toast('Primero registra un producto','#f97316');return;}
+  if(!S.products.length){toast('Bodega vacía: registra tu primer producto','#f97316');openProd(null);return;}
   var sel=ge('adjSel');
   sel.innerHTML=S.products.map(function(x){return '<option value="'+x.id+'">'+escHtml(x.name)+'</option>';}).join('');
   adjPick(S.products[0].id);
@@ -6225,7 +6225,7 @@ async function empezarDeCero(){
   if(_modoEmpleado){toast('👤 Esa función es solo del usuario','#f97316');return;}
   if(!confirm('¿Borrar TODO y empezar de cero? Se borran productos, ventas, inventario y finanzas de este dispositivo y del respaldo de Drive. No se puede deshacer.'))return;
   if(!confirm('Última confirmación: ¿seguro que quieres la aplicación limpia, sin ningún dato?'))return;
-  ['products','sales','expenses','investments','gastosFijos','deudas','cxcp','proveedores','activosFijos','capital','conciliacion','lotes','compras','movs','empleados','traspasos','cierresLocal','ticketsCancelados','auditoria','conexiones'].forEach(function(k){S[k]=[];});
+  COLS_SYNC.forEach(function(k){S[k]=[];});['historialPrecios','verificaciones','sesionesPOS','mermas','sueldos','retiros','reintegros','depositos','cuentas','posCart'].forEach(function(k){S[k]=[];});try{Object.keys(localStorage).filter(function(k){return k.indexOf(NS)===0&&k.indexOf('pass')<0;}).forEach(function(k){localStorage.removeItem(k);});}catch(e){}
   S.folioSeq=0;S.reparto={};S.resico={};
   if(S.sucursales)S.sucursales.forEach(function(x){x.inventario={};x.historial=[];x.abierto=true;});
   persist();
