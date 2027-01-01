@@ -2402,7 +2402,7 @@ function cDel(type,id){if(_modoEmpleado){toast('👤 Modo empleado: no puedes el
     else if(_dp.type==='exp')S.expenses=S.expenses.filter(function(x){return x.id!==_dp.id;});
     else if(_dp.type==='inv')S.investments=S.investments.filter(function(x){return x.id!==_dp.id;});
     persist();hideM('mDel');toast('Eliminado ✓','#f43f5e');
-    renderDash();renderInv();renderFin();renderCart();renderPOS();try{renderSucList();}catch(e){}try{renderVentasEnPos();}catch(e){}
+    renderDash();renderInv();renderFin();renderCart();renderPOS();try{renderBodega();}catch(e){}try{renderSucList();}catch(e){}try{renderVentasEnPos();}catch(e){}
   };
   showM('mDel');
 }
